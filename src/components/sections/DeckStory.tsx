@@ -96,11 +96,19 @@ function StoryCard({ index, progress, kick }: { index: number; progress: MotionV
 /** Cards trail the scroll slightly so wheel steps blend into one glide. */
 const STORY_SPRING = { stiffness: 140, damping: 28, mass: 0.6, restDelta: 0.0001 };
 
+const HEADER_HEIGHT = 64;
+const STAGE_BREATHING_ROOM = 48;
+
+function stageHeightAvailable() {
+  const captionShare = window.innerWidth >= 640 ? 0.28 : 0.32;
+  return window.innerHeight * (1 - captionShare) - HEADER_HEIGHT - STAGE_BREATHING_ROOM;
+}
+
 function useStageScale() {
   const [scale, setScale] = useState(0.6);
   useEffect(() => {
     const measure = () =>
-      setScale(Math.min(1, (window.innerWidth - 24) / 960, (window.innerHeight * 0.62) / 640));
+      setScale(Math.min(1, (window.innerWidth - 24) / 960, stageHeightAvailable() / STAGE_HEIGHT));
     measure();
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
@@ -133,7 +141,7 @@ function useFade(progress: MotionValue<number>, window: number[]) {
 function TableLayer({ progress }: { progress: MotionValue<number> }) {
   const opacity = useFade(progress, [0.54, 0.62, 0.75, 0.83]);
   const seats = [
-    { label: "You", className: "left-1/2 top-[calc(50%+360px)] -translate-x-1/2" },
+    { label: "You", className: "left-1/2 top-[calc(50%+318px)] -translate-x-1/2" },
     { label: "Partner", className: "left-1/2 top-[calc(50%-400px)] -translate-x-1/2" },
     { label: "Opponent", className: "left-[calc(50%-560px)] top-1/2 -translate-y-1/2" },
     { label: "Opponent", className: "left-[calc(50%+470px)] top-1/2 -translate-y-1/2" },
