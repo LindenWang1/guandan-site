@@ -1,0 +1,360 @@
+"use client";
+
+import { ArrowDownIcon } from "@phosphor-icons/react";
+import {
+  animate,
+  AnimatePresence,
+  motion,
+  type MotionValue,
+  useMotionValue,
+  useMotionValueEvent,
+  useScroll,
+  useSpring,
+  useTransform,
+  type ValueAnimationTransition,
+} from "motion/react";
+import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { hand } from "@/lib/cards";
+import { CARD_COUNT, cardPoses, cardTimes, type Pose, stageAt, TIMELINE } from "@/lib/formations";
+import { PLAY_URL } from "@/lib/ladder";
+import { useMediaQuery } from "@/lib/useMediaQuery";
+import { CardBack } from "../CardBack";
+import { CardScramble } from "../CardScramble";
+import { LacquerSwirl } from "../LacquerSwirl";
+import { Magnetic } from "../Magnetic";
+import { PlayingCard } from "../PlayingCard";
+import { Seal } from "../Seal";
+import { LinkButton } from "../ui/Button";
+
+const LEVEL = 2;
+const STAGE_WIDTH = 1000;
+const STAGE_HEIGHT = 680;
+
+/** Two decks' worth of variety in 40 cards: wilds, jokers, every suit. */
+const STORY_CARDS = hand(
+  "As Kh Qd Jc Ts 9h 8d 7c 6s 5h 4d 3c 2h BJ Ks Qh Jd Tc 9s 8h 7d 6c 5s 4h 3d 2c Ah SJ Kd Qc Js Th 9d 8c 7s 6h 5d 4c 3s 2h",
+  "story",
+);
+
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+const EASES = TIMELINE.slice(1).map(() => easeInOut);
+
+function useChannel(progress: MotionValue<number>, times: number[], poses: Pose[], key: keyof Pose) {
+  return useTransform(
+    progress,
+    times,
+    poses.map((p) => p[key]),
+    { ease: EASES },
+  );
+}
+
+/** Which side faces the viewer, worked out from the angle so it never depends on 3D flattening. */
+const showsFront = (rotateY: number) => {
+  const turn = ((rotateY % 360) + 360) % 360;
+  return turn < 90 || turn > 270 ? 1 : 0;
+};
+
+/** How far each card swings out when the resting deck is riffled by hand. */
+function riffleOffset(index: number) {
+  const side = index % 2 ? 1 : -1;
+  return { x: side * (70 + (index % 7) * 7), y: -(index % 5) * 5, rotate: side * (6 + (index % 3) * 3) };
+}
+
+function useKicked(base: MotionValue<number>, kick: MotionValue<number>, atRest: MotionValue<number>, amount: number) {
+  return useTransform(() => base.get() + kick.get() * atRest.get() * amount);
+}
+
+function StoryCard({ index, progress, kick }: { index: number; progress: MotionValue<number>; kick: MotionValue<number> }) {
+  const times = cardTimes(index);
+  const poses = cardPoses(index);
+  const atRest = useTransform(progress, [0, 0.04], [1, 0]);
+  const riffle = riffleOffset(index);
+  const rotateY = useChannel(progress, times, poses, "rotateY");
+  const frontOpacity = useTransform(rotateY, showsFront);
+  const backOpacity = useTransform(frontOpacity, (front) => 1 - front);
+  const style = {
+    x: useKicked(useChannel(progress, times, poses, "x"), kick, atRest, riffle.x),
+    y: useKicked(useChannel(progress, times, poses, "y"), kick, atRest, riffle.y),
+    z: useChannel(progress, times, poses, "z"),
+    rotate: useKicked(useChannel(progress, times, poses, "rotate"), kick, atRest, riffle.rotate),
+    rotateY,
+    scale: useChannel(progress, times, poses, "scale"),
+    opacity: useChannel(progress, times, poses, "opacity"),
+  };
+  return (
+    <motion.div className="absolute top-1/2 left-1/2 -mt-15 -ml-10.5 h-30 w-21" style={style}>
+      <motion.span className="absolute inset-0" style={{ opacity: frontOpacity }}>
+        <PlayingCard card={STORY_CARDS[index]} level={LEVEL} size="stage" />
+      </motion.span>
+      <motion.span className="absolute inset-0 -scale-x-100" style={{ opacity: backOpacity }}>
+        <CardBack className="size-full" />
+      </motion.span>
+    </motion.div>
+  );
+}
+
+/** Cards trail the scroll slightly so wheel steps blend into one glide. */
+const STORY_SPRING = { stiffness: 140, damping: 28, mass: 0.6, restDelta: 0.0001 };
+
+function useStageScale() {
+  const [scale, setScale] = useState(0.6);
+  useEffect(() => {
+    const measure = () =>
+      setScale(Math.min(1, (window.innerWidth - 24) / 960, (window.innerHeight * 0.62) / 640));
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
+  return scale;
+}
+
+function usePointerTilt() {
+  const pointerX = useMotionValue(0);
+  const pointerY = useMotionValue(0);
+  const tiltY = useSpring(useTransform(pointerX, [-0.5, 0.5], [-7, 7]), { stiffness: 80, damping: 20 });
+  const tiltX = useSpring(useTransform(pointerY, [-0.5, 0.5], [5, -5]), { stiffness: 80, damping: 20 });
+  const track = (event: PointerEvent<HTMLElement>) => {
+    if (event.pointerType !== "mouse") return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    pointerX.set((event.clientX - bounds.left) / bounds.width - 0.5);
+    pointerY.set((event.clientY - bounds.top) / bounds.height - 0.5);
+  };
+  const reset = () => {
+    pointerX.set(0);
+    pointerY.set(0);
+  };
+  return { tiltX, tiltY, track, reset };
+}
+
+function useFade(progress: MotionValue<number>, window: number[]) {
+  return useTransform(progress, window, [0, 1, 1, 0]);
+}
+
+function TableLayer({ progress }: { progress: MotionValue<number> }) {
+  const opacity = useFade(progress, [0.54, 0.62, 0.75, 0.83]);
+  const seats = [
+    { label: "You", className: "left-1/2 top-[calc(50%+360px)] -translate-x-1/2" },
+    { label: "Partner", className: "left-1/2 top-[calc(50%-400px)] -translate-x-1/2" },
+    { label: "Opponent", className: "left-[calc(50%-560px)] top-1/2 -translate-y-1/2" },
+    { label: "Opponent", className: "left-[calc(50%+470px)] top-1/2 -translate-y-1/2" },
+  ];
+  return (
+    <motion.div style={{ opacity }} className="pointer-events-none absolute inset-0">
+      <div className="felt absolute top-1/2 left-1/2 h-[600px] w-[980px] -translate-x-1/2 -translate-y-1/2 rounded-[50%] shadow-[0_0_0_10px_var(--color-felt-rim),0_40px_80px_-20px_oklch(0_0_0/0.7)]">
+        <div className="felt-weave absolute inset-0 rounded-[50%]" />
+      </div>
+      {seats.map((seat, index) => (
+        <span key={`${seat.label}-${index}`} className={`absolute rounded-full bg-page/70 px-5 py-2 text-3xl font-medium text-text ${seat.className}`}>
+          {seat.label}
+        </span>
+      ))}
+    </motion.div>
+  );
+}
+
+function EggSeal({ progress }: { progress: MotionValue<number> }) {
+  const opacity = useFade(progress, [0.19, 0.23, 0.31, 0.36]);
+  const scale = useTransform(progress, [0.19, 0.23], [1.5, 1]);
+  return (
+    <motion.div style={{ opacity, scale }} className="absolute top-1/2 left-1/2 -mt-[75px] -ml-[65px]">
+      <Seal size={130} className="-rotate-6" />
+    </motion.div>
+  );
+}
+
+function Headline({ progress }: { progress: MotionValue<number> }) {
+  const opacity = useTransform(progress, [0, 0.07], [1, 0]);
+  const y = useTransform(progress, [0, 0.07], [0, -60]);
+  return (
+    <motion.p
+      style={{ opacity, y }}
+      className="absolute inset-x-0 top-[70px] text-center font-display text-[230px] leading-none font-bold text-text"
+    >
+      <CardScramble text="Guandan" />
+    </motion.p>
+  );
+}
+
+const RIFFLE: ValueAnimationTransition<number> = { duration: 0.85, times: [0, 0.3, 0.65, 1], ease: "easeInOut" };
+
+function useRiffle(progress: MotionValue<number>) {
+  const kick = useMotionValue(0);
+  const riffle = () => {
+    if (progress.get() > 0.03 || kick.isAnimating()) return;
+    animate(kick, [0, 1, -0.45, 0], RIFFLE);
+  };
+  return { kick, riffle };
+}
+
+function Stage({ progress, scale, canShuffle }: { progress: MotionValue<number>; scale: number; canShuffle: boolean }) {
+  const { tiltX, tiltY, track, reset } = usePointerTilt();
+  const { kick, riffle } = useRiffle(progress);
+  const scrollTilt = useTransform(progress, [0, 0.52, 0.62, 0.75, 0.86, 1], [0, 0, 54, 54, 0, 0]);
+  const rotateX = useTransform(() => scrollTilt.get() + tiltX.get());
+  const lift = useTransform(progress, [0.52, 0.62, 0.75, 0.86], [0, 40, 40, 0]);
+
+  return (
+    <div
+      aria-hidden="true"
+      onPointerMove={track}
+      onPointerLeave={reset}
+      onClick={riffle}
+      className={`absolute inset-x-0 top-16 bottom-[32%] flex items-center justify-center sm:bottom-[28%] ${canShuffle ? "cursor-pointer" : ""}`}
+    >
+      <div style={{ width: STAGE_WIDTH, height: STAGE_HEIGHT, transform: `scale(${scale})` }} className="relative shrink-0 [perspective:1800px]">
+        <Headline progress={progress} />
+        <motion.div style={{ rotateX, rotateY: tiltY, y: lift }} className="absolute inset-0 [transform-style:preserve-3d]">
+          <TableLayer progress={progress} />
+          <EggSeal progress={progress} />
+          {Array.from({ length: CARD_COUNT }, (_, index) => (
+            <StoryCard key={STORY_CARDS[index].id} index={index} progress={progress} kick={kick} />
+          ))}
+        </motion.div>
+      </div>
+    </div>
+  );
+}
+
+type Caption = { title: ReactNode; body: string };
+
+const CAPTIONS: Caption[] = [
+  {
+    title: "The partnership card game, dealt in your browser",
+    body: "Team up with friends in a private room, or practice against five levels of AI whenever you have ten minutes. Tap the deck to shuffle it, or scroll to deal.",
+  },
+  {
+    title: (
+      <>
+        <span lang="zh-Hans">掼蛋</span> reads, literally, as &ldquo;throw eggs&rdquo;
+      </>
+    ),
+    body: "It started in Jiangsu and is now played all over China, at kitchen tables, in parks and on every phone.",
+  },
+  {
+    title: "Two decks, 108 cards, 27 in your hand",
+    body: "That's a big hand. Half the game is learning to see the shapes hiding in it: runs, triples, bombs.",
+  },
+  {
+    title: "Two teams, and your partner sits across from you",
+    body: "Play runs counterclockwise. You win or lose together, so feeding your partner the lead matters as much as playing your own cards.",
+  },
+  {
+    title: "Your seat is ready",
+    body: "Practice runs entirely in your browser, saves your progress and keeps your stats.",
+  },
+];
+
+function CaptionPanel({ stage }: { stage: number }) {
+  const caption = CAPTIONS[stage];
+  return (
+    <div className="absolute inset-x-0 bottom-0 flex h-[32%] items-start justify-center px-5 sm:h-[28%]">
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={stage}
+          initial={{ opacity: 0, y: 12, filter: "blur(4px)" }}
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          exit={{ opacity: 0, y: -12, filter: "blur(4px)", transition: { duration: 0.15 } }}
+          transition={{ duration: 0.3, ease: "easeOut" }}
+          className="flex max-w-2xl flex-col items-center text-center"
+        >
+          <p className="font-display text-heading font-semibold text-text">{caption.title}</p>
+          <p className="prose-measure mt-3 text-body text-text-muted sm:text-lead">{caption.body}</p>
+          <CaptionActions stage={stage} />
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function CaptionActions({ stage }: { stage: number }) {
+  if (stage === 0) {
+    return (
+      <span className="mt-6 flex items-center gap-2 text-small text-text-faint">
+        <ArrowDownIcon size={16} className="motion-safe:animate-bounce" aria-hidden="true" />
+        Keep scrolling
+      </span>
+    );
+  }
+  if (stage !== CAPTIONS.length - 1) return null;
+  return (
+    <a
+      href="#try"
+      className="mt-5 rounded-control text-small text-text underline decoration-line underline-offset-4 transition-[text-decoration-color] duration-150 hover:decoration-text"
+    >
+      Or try a hand right here first
+    </a>
+  );
+}
+
+/** The real button the final card frame is built around. Shares the stage's box so it sits dead centre. */
+function FramedCta({ visible }: { visible: boolean }) {
+  const roomy = useMediaQuery("(min-width: 640px)");
+  return (
+    <div className="pointer-events-none absolute inset-x-0 top-16 bottom-[32%] flex items-center justify-center sm:bottom-[28%]">
+      <AnimatePresence>
+        {visible && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1, transition: { delay: 0.25, duration: 0.3, ease: "easeOut" } }}
+            exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.15 } }}
+            className="pointer-events-auto"
+          >
+            <Magnetic>
+              <LinkButton href={PLAY_URL} variant="primary" size={roomy ? "lg" : "md"} className="shadow-panel">
+                Play against the AI
+              </LinkButton>
+            </Magnetic>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function StoryProgress({ progress }: { progress: MotionValue<number> }) {
+  return (
+    <div aria-hidden="true" className="absolute inset-x-0 top-16 h-0.5 bg-line/40">
+      <motion.div style={{ scaleX: progress }} className="h-full origin-left bg-accent" />
+    </div>
+  );
+}
+
+export function DeckStory() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress: rawProgress } = useScroll({ target: sectionRef, offset: ["start start", "end end"] });
+  const scrollYProgress = useSpring(rawProgress, STORY_SPRING);
+  const swirlOpacity = useTransform(scrollYProgress, [0, 0.5, 0.62, 0.86, 1], [0.9, 0.9, 0.3, 0.3, 0.7]);
+  const [stage, setStage] = useState(0);
+  const scale = useStageScale();
+
+  useMotionValueEvent(scrollYProgress, "change", (progress) => setStage(stageAt(progress)));
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setStage(stageAt(scrollYProgress.get())));
+    return () => cancelAnimationFrame(frame);
+  }, [scrollYProgress]);
+
+  return (
+    <section id="top" ref={sectionRef} aria-labelledby="hero-heading" className="relative h-[560vh]">
+      <h1 id="hero-heading" className="sr-only">
+        Guandan, the partnership card game
+      </h1>
+      <div className="sr-only">
+        {CAPTIONS.map((caption, index) => (
+          <p key={index}>
+            {caption.title} {caption.body}
+          </p>
+        ))}
+      </div>
+      <div className="lacquer sticky top-0 h-dvh overflow-hidden">
+        <LacquerSwirl opacity={swirlOpacity} />
+        <div className="lacquer-sheen absolute inset-0" aria-hidden="true" />
+        <StoryProgress progress={scrollYProgress} />
+        <Stage progress={scrollYProgress} scale={scale} canShuffle={stage === 0} />
+        <FramedCta visible={stage === CAPTIONS.length - 1} />
+        <div aria-hidden={stage !== CAPTIONS.length - 1} className="contents">
+          <CaptionPanel stage={stage} />
+        </div>
+      </div>
+    </section>
+  );
+}
