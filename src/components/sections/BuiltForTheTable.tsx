@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import { useState } from "react";
+import { useCopy } from "@/i18n/LocaleProvider";
 import { Section } from "../ui/Section";
 import { HandSorter } from "./HandSorter";
 
@@ -38,13 +39,14 @@ function Swap({ text, language }: { text: string; language: Language }) {
 }
 
 function LanguageDemo() {
-  const [language, setLanguage] = useState<Language>("zh");
+  const { table, locale } = useCopy();
+  const [language, setLanguage] = useState<Language>(locale === "zh" ? "en" : "zh");
   const labels = ACTION_LABELS[language];
   return (
     <div className="panel flex flex-col gap-5 p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-lead font-semibold">Every player picks their own language</h3>
-        <div className="flex rounded-control bg-page p-1" role="group" aria-label="Table language">
+        <h3 className="text-lead font-semibold">{table.languageTitle}</h3>
+        <div className="flex rounded-control bg-page p-1" role="group" aria-label={table.languageGroup}>
           {LANGUAGE_OPTIONS.map((option) => (
             <button
               key={option.id}
@@ -82,44 +84,37 @@ function LanguageDemo() {
           </span>
         </div>
       </div>
-      <p className="text-small text-text-muted">
-        One of you can play in Chinese while your partner plays in English, at the same table.
-      </p>
+      <p className="text-small text-text-muted">{table.languageNote}</p>
     </div>
   );
 }
 
 export function BuiltForTheTable() {
+  const { table } = useCopy();
   return (
     <Section
       id="table"
-      title="Twenty-seven cards, arranged the way you like them"
-      intro="Two decks means a big hand. Sort it by rank or suit, pull your bombs to the front, or stack it by rank the way most players do at a real table. Give it a try."
+      title={table.title}
+      intro={table.intro}
     >
       <HandSorter />
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <LanguageDemo />
         <div className="panel flex flex-col gap-3 p-5 sm:p-6">
-          <h3 className="text-lead font-semibold">Small things that make it feel like your table</h3>
-          <p className="text-body text-text-muted">
-            Hints when you&rsquo;re stuck, keyboard shortcuts when you&rsquo;re quick, three table themes, sound cues and
-            a dealing animation. In practice you can set the AI&rsquo;s pace and, if you like, take back your last
-            move. It all respects your reduced-motion setting.
-          </p>
+          <h3 className="text-lead font-semibold">{table.detailsTitle}</h3>
+          <p className="text-body text-text-muted">{table.details}</p>
         </div>
       </div>
       <figure className="mt-16">
         <Image
           src="/shots/v3.5-table.png"
-          alt="A hand in progress: a four-card bomb with a wild two of hearts on the table, tribute tags beside each seat and a full hand of 21 cards in one row"
+          alt={table.shotAlt}
           width={1440}
           height={900}
           sizes="(min-width: 1152px) 1152px, 100vw"
           className="h-auto w-full rounded-panel outline outline-1 -outline-offset-1 outline-white/10"
         />
-        <figcaption className="mt-4 text-caption text-text-faint">
-          The real table, mid-hand. Everything fits on one laptop screen, and it works on phones too.
-        </figcaption>
+        <figcaption className="mt-4 text-caption text-text-faint">{table.shotCaption}</figcaption>
       </figure>
     </Section>
   );

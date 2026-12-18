@@ -3,7 +3,9 @@
 import { ArrowCounterClockwiseIcon, ArrowRightIcon, CheckCircleIcon, LightbulbIcon } from "@phosphor-icons/react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { useState } from "react";
-import { type Card, cardName } from "@/lib/cards";
+import type { Copy } from "@/i18n/en";
+import { useCopy } from "@/i18n/LocaleProvider";
+import type { Card } from "@/lib/cards";
 import { beats, classify } from "@/lib/combos";
 import { PUZZLE_LEVEL, PUZZLES, type Puzzle } from "@/lib/puzzles";
 import { PlayingCard } from "../PlayingCard";
@@ -14,13 +16,13 @@ const MOVE = { type: "spring", duration: 0.45, bounce: 0 } as const;
 
 type Verdict = { tone: "idle" | "weak" | "ready"; message: string };
 
-function judge(selected: Card[], table: Card[]): Verdict {
-  if (selected.length === 0) return { tone: "idle", message: "Tap cards in your hand to choose a play." };
+function judge(selected: Card[], table: Card[], copy: Copy["puzzle"]): Verdict {
+  if (selected.length === 0) return { tone: "idle", message: copy.idle };
   const play = classify(selected, PUZZLE_LEVEL);
-  if (!play) return { tone: "weak", message: "That isn't a combination yet. Keep picking." };
+  if (!play) return { tone: "weak", message: copy.notCombo };
   const tableCombo = classify(table, PUZZLE_LEVEL);
-  if (tableCombo && beats(play, tableCombo)) return { tone: "ready", message: `${play.label}. That beats the table.` };
-  return { tone: "weak", message: `${play.label}, but it doesn't beat the table.` };
+  if (tableCombo && beats(play, tableCombo)) return { tone: "ready", message: copy.beats(play) };
+  return { tone: "weak", message: copy.loses(play) };
 }
 
 function handCardRing(selected: boolean, hinted: boolean) {
@@ -50,12 +52,13 @@ function HandCard({
   onToggle: () => void;
   pose: { rotate: number; y: number };
 }) {
+  const { cards } = useCopy();
   return (
     <motion.button
       layoutId={card.id}
       type="button"
       aria-pressed={selected}
-      aria-label={cardName(card, PUZZLE_LEVEL)}
+      aria-label={cards.name(card, PUZZLE_LEVEL)}
       onClick={onToggle}
       animate={{ y: selected ? pose.y - 22 : pose.y, rotate: selected ? pose.rotate * 0.4 : pose.rotate }}
       whileHover={selected ? undefined : { y: pose.y - 8 }}
@@ -89,6 +92,7 @@ function TableCards({ cards, owner }: { cards: Card[]; owner: string }) {
 }
 
 function Lesson({ text, isLast, onNext }: { text: string; isLast: boolean; onNext: () => void }) {
+  const { puzzle } = useCopy();
   return (
     <motion.div
       initial={{ opacity: 0, y: 12, filter: "blur(4px)" }}
@@ -102,7 +106,7 @@ function Lesson({ text, isLast, onNext }: { text: string; isLast: boolean; onNex
         {text}
       </p>
       <Button variant="primary" onClick={onNext} className="self-start sm:self-auto">
-        {isLast ? "Play these again" : "Next hand"}
+        {isLast ? puzzle.again : puzzle.next}
         <ArrowRightIcon size={16} weight="bold" aria-hidden="true" />
       </Button>
     </motion.div>
@@ -132,10 +136,12 @@ const TONE_CLASSES: Record<Verdict["tone"], string> = {
 };
 
 export function TrickPuzzle() {
+  const { puzzle: text } = useCopy();
   const [index, setIndex] = useState(0);
   const puzzle = PUZZLES[index];
+  const words = text.hands[index];
   const state = usePuzzle(puzzle);
-  const verdict = judge(state.selected, puzzle.table);
+  const verdict = judge(state.selected, puzzle.table, text);
   const isLast = index === PUZZLES.length - 1;
   const hand = state.solved ? puzzle.hand.filter((card) => !state.selectedIds.includes(card.id)) : puzzle.hand;
 
@@ -147,16 +153,14 @@ export function TrickPuzzle() {
   return (
     <Section
       id="try"
-      title="Try a hand before you deal one"
-      intro="Four quick spots from a real game. Each one teaches a rule you'll lean on every hand. We're playing at level 2, so the two of hearts is wild."
+      title={text.title}
+      intro={text.intro}
     >
       <div className="rounded-panel-outer bg-surface p-2 shadow-panel">
         <div className="felt relative overflow-hidden rounded-panel px-4 py-8 sm:px-10 sm:py-10">
           <div className="felt-weave absolute inset-0" aria-hidden="true" />
           <div className="relative flex items-center justify-between gap-4">
-            <p className="text-small text-text-muted">
-              Hand <span className="numeric">{index + 1}</span> of <span className="numeric">{PUZZLES.length}</span>
-            </p>
+            <p className="text-small text-text-muted tabular-nums">{text.progress(index + 1, PUZZLES.length)}</p>
             <ol className="flex gap-1.5" aria-hidden="true">
               {PUZZLES.map((item, position) => (
                 <li
@@ -169,15 +173,15 @@ export function TrickPuzzle() {
 
           <LayoutGroup id={`puzzle-${index}`}>
             <div className="relative mt-8 grid min-h-[30rem] grid-rows-[auto_1fr_auto] gap-8 sm:min-h-[27rem]">
-              <p className="text-center text-lead text-text">{puzzle.prompt}</p>
+              <p className="text-center text-lead text-text">{words.prompt}</p>
 
               <div className="flex flex-wrap items-center justify-center gap-10">
-                <TableCards cards={puzzle.table} owner={`${puzzle.opponent} played`} />
-                {state.solved && <TableCards cards={state.selected} owner="You played" />}
+                <TableCards cards={puzzle.table} owner={text.played(puzzle.opponent)} />
+                {state.solved && <TableCards cards={state.selected} owner={text.youPlayed} />}
               </div>
 
               <div className="flex flex-col items-center gap-6">
-                <div className="flex justify-center pt-5" role="group" aria-label="Your hand">
+                <div className="flex justify-center pt-5" role="group" aria-label={text.yourHand}>
                   {hand.map((card, position) => (
                     <HandCard
                       key={card.id}
@@ -196,11 +200,11 @@ export function TrickPuzzle() {
 
         <div className="min-h-28 px-4 py-5 sm:px-8">
           <p role="status" className="sr-only">
-            {state.solved ? `Played. ${puzzle.lesson}` : verdict.message}
+            {state.solved ? text.playedLesson(words.lesson) : verdict.message}
           </p>
           <AnimatePresence mode="wait" initial={false}>
             {state.solved ? (
-              <Lesson key={`lesson-${index}`} text={puzzle.lesson} isLast={isLast} onNext={next} />
+              <Lesson key={`lesson-${index}`} text={words.lesson} isLast={isLast} onNext={next} />
             ) : (
               <motion.div
                 key={`controls-${index}`}
@@ -213,14 +217,14 @@ export function TrickPuzzle() {
                 <div className="flex gap-2">
                   <Button variant="ghost" onClick={state.reset} disabled={state.selected.length === 0 && !state.hinted}>
                     <ArrowCounterClockwiseIcon size={16} aria-hidden="true" />
-                    Clear
+                    {text.clear}
                   </Button>
                   <Button variant="secondary" onClick={state.showHint} disabled={state.hinted}>
                     <LightbulbIcon size={16} aria-hidden="true" />
-                    Hint
+                    {text.hint}
                   </Button>
                   <Button variant="primary" onClick={state.solve} disabled={verdict.tone !== "ready"}>
-                    Play cards
+                    {text.play}
                   </Button>
                 </div>
               </motion.div>

@@ -1,4 +1,8 @@
-import { type Card, cardName, isJoker, isRed, isWild, rankLabel, suitGlyph } from "@/lib/cards";
+"use client";
+
+import { useCopy } from "@/i18n/LocaleProvider";
+import { type Card, isJoker, isRed, isWild, rankLabel, suitGlyph } from "@/lib/cards";
+import { useEasterEggs } from "./EasterEggs";
 
 export type CardSize = "sm" | "stack" | "md" | "lg" | "stage";
 
@@ -18,6 +22,7 @@ type PlayingCardProps = {
 };
 
 function JokerFace({ card, size }: { card: Card; size: CardSize }) {
+  const { cards } = useCopy();
   return (
     <>
       <span className={`font-display font-bold ${SIZES[size].rank}`} aria-hidden="true">
@@ -28,7 +33,7 @@ function JokerFace({ card, size }: { card: Card; size: CardSize }) {
       </span>
       {(size === "lg" || size === "stage") && (
         <span className="absolute right-1.5 bottom-1 text-caption font-medium" aria-hidden="true">
-          Joker
+          {cards.joker}
         </span>
       )}
     </>
@@ -49,27 +54,42 @@ function NumberFace({ card, size }: { card: Card; size: CardSize }) {
   );
 }
 
+const COMPACT_SIZES: CardSize[] = ["sm", "stack"];
+
+function WildTag({ size }: { size: CardSize }) {
+  const { cards } = useCopy();
+  return (
+    <span
+      className="absolute bottom-1.5 left-1.5 rounded-sm bg-accent px-1 text-caption leading-tight font-semibold text-on-accent"
+      aria-hidden="true"
+    >
+      {COMPACT_SIZES.includes(size) ? cards.wildShort : cards.wild}
+    </span>
+  );
+}
+
+/** Wild by the rules at this level, or dressed up as wild by the secret code. */
+function useShowsWild(card: Card, level?: number) {
+  const { everyCardWild } = useEasterEggs();
+  if (isJoker(card)) return false;
+  return everyCardWild || (level !== undefined && isWild(card, level));
+}
+
 /** A static card face. Interactive wrappers (buttons) supply their own accessible name. */
 export function PlayingCard({ card, level, size = "md", className = "" }: PlayingCardProps) {
-  const wild = level !== undefined && isWild(card, level);
+  const { cards } = useCopy();
+  const wild = useShowsWild(card, level);
   const ink = isRed(card) ? "text-card-red" : "text-card-ink";
   return (
     <span
       role="img"
-      aria-label={cardName(card, level)}
+      aria-label={cards.name(card, level)}
       className={`relative inline-flex shrink-0 flex-col items-start rounded-card bg-card-face p-1.5 ${ink} ${SIZES[size].box} ${
         wild ? "shadow-wild" : "shadow-card"
       } ${className}`}
     >
       {isJoker(card) ? <JokerFace card={card} size={size} /> : <NumberFace card={card} size={size} />}
-      {wild && (
-        <span
-          className="absolute bottom-1.5 left-1.5 rounded-sm bg-accent px-1 text-caption leading-tight font-semibold text-on-accent"
-          aria-hidden="true"
-        >
-          {size === "sm" || size === "stack" ? "W" : "Wild"}
-        </span>
-      )}
+      {wild && <WildTag size={size} />}
     </span>
   );
 }

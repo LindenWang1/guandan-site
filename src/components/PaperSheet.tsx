@@ -1,12 +1,13 @@
 "use client";
 
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
 import { type ReactNode, useRef } from "react";
+import { useSettledReducedMotion } from "./useSettledReducedMotion";
 
 /** A cream sheet that rises over the lacquer as it scrolls in, squaring its corners when it lands. */
 export function PaperSheet({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useSettledReducedMotion();
   const { scrollYProgress: arriving } = useScroll({ target: ref, offset: ["start end", "start 15%"] });
   const { scrollYProgress: leaving } = useScroll({ target: ref, offset: ["end 85%", "end start"] });
   const scale = useTransform(() => 0.93 + 0.07 * arriving.get() - 0.05 * leaving.get());

@@ -4,33 +4,11 @@ import { BookOpenTextIcon, XIcon } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
 import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useCopy } from "@/i18n/LocaleProvider";
 import { PLAY_URL } from "@/lib/ladder";
 import { LinkButton } from "./ui/Button";
 
 const MORPH = { type: "spring", duration: 0.45, bounce: 0 } as const;
-
-const RULES = [
-  {
-    title: "The table",
-    body: "Four players in two teams, with partners sitting opposite. Play runs counterclockwise, and each player gets 27 cards from two shuffled decks.",
-  },
-  {
-    title: "Your turn",
-    body: "Beat the cards on the table with the same shape, only higher, play a bomb, or pass. After three passes in a row the table clears and the last player to play leads again.",
-  },
-  {
-    title: "Levels and wild cards",
-    body: "Each team climbs from 2 to Ace. The current level's rank sits above the Ace, and both of its hearts are wild: they can stand in for any card except a joker.",
-  },
-  {
-    title: "Climbing",
-    body: "When a hand ends, the winning team moves up: three levels if partners finish first and second, two for first and third, one for first and fourth. Win at Ace with a first-and-second or first-and-third finish to take the match.",
-  },
-  {
-    title: "Tribute",
-    body: "The losers of a hand give their highest card to the winners, who hand back a card of 10 or lower. Holding both Big Jokers lets the losing side skip tribute.",
-  },
-];
 
 function useDialogFocus(open: boolean, panelRef: React.RefObject<HTMLDivElement | null>, triggerRef: React.RefObject<HTMLButtonElement | null>) {
   const wasOpen = useRef(false);
@@ -79,6 +57,7 @@ function trapTab(event: KeyboardEvent<HTMLDivElement>) {
 }
 
 export function RulesDrawer() {
+  const { rules } = useCopy();
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -101,13 +80,13 @@ export function RulesDrawer() {
             onClick={() => setOpen(true)}
             aria-haspopup="dialog"
             aria-keyshortcuts="Shift+Slash"
-            aria-label="How to play"
+            aria-label={rules.trigger}
             transition={MORPH}
             style={{ borderRadius: 10 }}
             className="absolute inset-0 flex items-center justify-center gap-2 bg-surface-raised text-small font-medium text-text shadow-ring hover:bg-surface-hover"
           >
             <BookOpenTextIcon size={18} aria-hidden="true" />
-            <span className="hidden sm:inline">How to play</span>
+            <span className="hidden sm:inline">{rules.trigger}</span>
           </motion.button>
         )}
       </span>
@@ -144,25 +123,25 @@ export function RulesDrawer() {
               >
                 <div className="flex items-center justify-between gap-4 px-6 pt-5 pb-3">
                   <h2 id="rules-title" className="text-heading font-semibold">
-                    How to play
+                    {rules.title}
                   </h2>
                   <button
                     type="button"
                     data-autofocus
                     onClick={() => setOpen(false)}
-                    aria-label="Close how to play"
+                    aria-label={rules.close}
                     className="flex size-10 items-center justify-center rounded-full text-text-muted hover:bg-surface-raised hover:text-text"
                   >
                     <XIcon size={18} aria-hidden="true" />
                   </button>
                 </div>
                 <div data-lenis-prevent className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-6">
-                  <p className="text-body text-text-muted">The whole game on one page. You&rsquo;ll pick up the rest by playing.</p>
+                  <p className="text-body text-text-muted">{rules.intro}</p>
                   <p className="mt-2 text-caption text-text-faint">
-                    Press <kbd className="rounded-chip bg-surface-raised px-1.5 py-0.5 font-mono shadow-ring">?</kbd> anywhere to open this again.
+                    {rules.shortcutBefore} <kbd className="rounded-chip bg-surface-raised px-1.5 py-0.5 font-mono shadow-ring">?</kbd> {rules.shortcutAfter}
                   </p>
                   <ol className="mt-6 flex flex-col gap-6">
-                    {RULES.map((rule, index) => (
+                    {rules.items.map((rule, index) => (
                       <li key={rule.title} className="flex gap-4">
                         <span className="numeric flex size-7 shrink-0 items-center justify-center rounded-full bg-surface-raised text-caption text-text-muted">
                           {index + 1}
@@ -177,10 +156,10 @@ export function RulesDrawer() {
                 </div>
                 <div className="flex flex-wrap gap-2 px-6 py-4 shadow-[0_-1px_0_oklch(1_0_0/0.06)]">
                   <LinkButton href={PLAY_URL} variant="primary">
-                    Play a practice game
+                    {rules.practice}
                   </LinkButton>
                   <LinkButton href="#try" variant="secondary" onClick={() => setOpen(false)}>
-                    Try a hand here
+                    {rules.tryHere}
                   </LinkButton>
                 </div>
               </motion.div>

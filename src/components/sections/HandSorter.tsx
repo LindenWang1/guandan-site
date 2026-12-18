@@ -2,6 +2,7 @@
 
 import { LayoutGroup, motion } from "motion/react";
 import { useState } from "react";
+import { useCopy } from "@/i18n/LocaleProvider";
 import { type Card, byLevelOrder, bySuit, hand, levelPower } from "@/lib/cards";
 import { PlayingCard } from "../PlayingCard";
 
@@ -10,13 +11,7 @@ const DEALT = hand("Kd 6s 3h 6h Qc 2h 9s 6c Kh 5d 3d 6d 9h 3c As Ks", "sort");
 
 type SortMode = "dealt" | "rank" | "suit" | "bombs" | "stack";
 
-const MODES: { id: SortMode; label: string }[] = [
-  { id: "dealt", label: "As dealt" },
-  { id: "rank", label: "By rank" },
-  { id: "suit", label: "By suit" },
-  { id: "bombs", label: "Bombs first" },
-  { id: "stack", label: "Stack by rank" },
-];
+const MODES: SortMode[] = ["dealt", "rank", "suit", "bombs", "stack"];
 
 function rankCounts(cards: Card[]) {
   const counts = new Map<number, number>();
@@ -75,27 +70,28 @@ function Stacks({ cards }: { cards: Card[] }) {
 }
 
 export function HandSorter() {
+  const { table } = useCopy();
   const [mode, setMode] = useState<SortMode>("dealt");
   return (
     <div className="panel overflow-hidden p-2">
       <div className="felt relative flex min-h-72 items-end justify-center overflow-hidden rounded-panel-inner px-2 pb-8 sm:px-4">
         <div className="felt-weave absolute inset-0" aria-hidden="true" />
-        <div className="relative w-full" role="img" aria-label={`A hand of 16 cards, sorted ${MODES.find((m) => m.id === mode)?.label.toLowerCase()}`}>
+        <div className="relative w-full" role="img" aria-label={table.sorterLabel(table.sortModes[mode])}>
           <LayoutGroup id="sorter">{mode === "stack" ? <Stacks cards={DEALT} /> : <Row cards={SORTERS[mode](DEALT)} />}</LayoutGroup>
         </div>
       </div>
-      <div className="flex flex-wrap gap-1.5 p-3" role="group" aria-label="Sort your hand">
+      <div className="flex flex-wrap gap-1.5 p-3" role="group" aria-label={table.sortLabel}>
         {MODES.map((item) => (
           <button
-            key={item.id}
+            key={item}
             type="button"
-            aria-pressed={mode === item.id}
-            onClick={() => setMode(item.id)}
+            aria-pressed={mode === item}
+            onClick={() => setMode(item)}
             className={`min-h-10 rounded-control px-4 text-small transition-colors duration-150 ${
-              mode === item.id ? "bg-text text-page" : "text-text-muted hover:bg-surface-raised hover:text-text"
+              mode === item ? "bg-text text-page" : "text-text-muted hover:bg-surface-raised hover:text-text"
             }`}
           >
-            {item.label}
+            {table.sortModes[item]}
           </button>
         ))}
       </div>

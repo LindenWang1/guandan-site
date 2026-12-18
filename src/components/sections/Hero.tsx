@@ -1,14 +1,17 @@
 "use client";
 
 import { ArrowDownIcon } from "@phosphor-icons/react";
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
+import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { useState, type PointerEvent } from "react";
+import { HanText } from "@/i18n/HanText";
+import { useCopy } from "@/i18n/LocaleProvider";
 import { hand } from "@/lib/cards";
 import { PLAY_URL } from "@/lib/ladder";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { PlayingCard } from "../PlayingCard";
 import { Seal } from "../Seal";
 import { LinkButton } from "../ui/Button";
+import { useSettledReducedMotion } from "../useSettledReducedMotion";
 
 const HERO_LEVEL = 2;
 const HERO_HAND = hand("7d Ts Jh Qc 2h Kd As SJ BJ", "hero");
@@ -29,9 +32,10 @@ function fanPose(index: number, { spread, lifted, wide }: FanState) {
 }
 
 function FanHand() {
+  const { hero } = useCopy();
   const [spread, setSpread] = useState(false);
   const [lifted, setLifted] = useState<number | null>(null);
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useSettledReducedMotion();
   const wide = useMediaQuery("(min-width: 640px)");
 
   return (
@@ -43,7 +47,7 @@ function FanHand() {
         setLifted(null);
       }}
       role="img"
-      aria-label="A fanned hand of nine cards with the two of hearts glowing as the wild card"
+      aria-label={hero.fanLabel}
     >
       {HERO_HAND.map((card, index) => (
         <motion.div
@@ -81,7 +85,8 @@ function useParallax() {
 }
 
 export function Hero() {
-  const reduceMotion = useReducedMotion();
+  const { hero, story, locale } = useCopy();
+  const reduceMotion = useSettledReducedMotion();
   const { track, wordX, wordY, sealRotate } = useParallax();
 
   return (
@@ -100,10 +105,10 @@ export function Hero() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6, ease: "easeOut" }}
-            className="relative z-0 text-center text-display font-bold text-text"
+            className={`relative z-0 text-center text-display font-bold text-text ${locale === "zh" ? "font-han font-black" : ""}`}
           >
-            Guandan
-            <span className="sr-only">, the partnership card game</span>
+            <span aria-hidden="true">{story.headline}</span>
+            <span className="sr-only">{story.heading}</span>
           </motion.h1>
           <motion.div
             style={{ rotate: sealRotate }}
@@ -120,22 +125,18 @@ export function Hero() {
         </div>
 
         <div className="mx-auto mt-14 flex max-w-2xl flex-col items-center text-center">
-          <p className="text-lead text-text-muted">
-            Guandan is the four-player partnership card game from Jiangsu, and now it&rsquo;s in your browser. Team
-            up with friends in a private room, or practice against five levels of AI whenever you have a spare ten
-            minutes.
-          </p>
+          <p className="text-lead text-text-muted">{hero.body}</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <LinkButton href={PLAY_URL} variant="primary" size="lg">
-              Play against the AI
+              {story.cta}
             </LinkButton>
             <LinkButton href="#try" variant="secondary" size="lg">
-              Try a hand right here
+              {hero.tryHere}
               <ArrowDownIcon size={18} weight="bold" aria-hidden="true" />
             </LinkButton>
           </div>
           <p className="mt-6 text-small text-text-faint">
-            Free and open source. Plays in English or <span lang="zh-Hans">简体中文</span>.
+            <HanText text={hero.footnote} />
           </p>
         </div>
       </div>

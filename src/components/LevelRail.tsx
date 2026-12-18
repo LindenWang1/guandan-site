@@ -1,7 +1,8 @@
 "use client";
 
-import { motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
+import { motion, useMotionValueEvent, useScroll } from "motion/react";
 import { useState } from "react";
+import { useSettledReducedMotion } from "./useSettledReducedMotion";
 
 const RANKS = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"];
 
@@ -12,7 +13,7 @@ const RANKS = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"]
 export function LevelRail() {
   const { scrollYProgress } = useScroll();
   const [level, setLevel] = useState(0);
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useSettledReducedMotion();
 
   useMotionValueEvent(scrollYProgress, "change", (progress) => {
     setLevel(Math.min(RANKS.length - 1, Math.floor(progress * RANKS.length)));

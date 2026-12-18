@@ -4,18 +4,19 @@ import { PlusIcon, RobotIcon, UserIcon, XIcon } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import { useState } from "react";
-import { type AiLevel, levelName } from "@/lib/ladder";
+import { useCopy } from "@/i18n/LocaleProvider";
+import type { AiLevel } from "@/lib/ladder";
 import { Section } from "../ui/Section";
 
 const SEAT_LEVELS: AiLevel[] = ["beginner", "medium", "hard", "expert"];
 const ROOM_CODE = "K7QM2XRP";
 
-type Seat = { id: string; name: string; team: "yours" | "theirs"; position: string };
+type Seat = { id: "partner" | "left" | "right"; team: "yours" | "theirs"; position: string };
 
 const SEATS: Seat[] = [
-  { id: "partner", name: "Partner", team: "yours", position: "col-start-2 row-start-1" },
-  { id: "left", name: "Left", team: "theirs", position: "col-start-1 row-start-2" },
-  { id: "right", name: "Right", team: "theirs", position: "col-start-3 row-start-2" },
+  { id: "partner", team: "yours", position: "col-start-2 row-start-1" },
+  { id: "left", team: "theirs", position: "col-start-1 row-start-2" },
+  { id: "right", team: "theirs", position: "col-start-3 row-start-2" },
 ];
 
 type Occupants = Record<string, AiLevel | null>;
@@ -28,6 +29,7 @@ function nextLevel(current: AiLevel | null): AiLevel {
 const SWAP = { type: "spring", duration: 0.3, bounce: 0 } as const;
 
 function OpenSeat({ seat, onAdd }: { seat: Seat; onAdd: () => void }) {
+  const { together } = useCopy();
   return (
     <button
       type="button"
@@ -35,12 +37,15 @@ function OpenSeat({ seat, onAdd }: { seat: Seat; onAdd: () => void }) {
       className="flex size-full flex-col items-center justify-center gap-1 rounded-control bg-page/35 text-small text-text-muted shadow-ring transition-colors duration-150 hover:bg-page/55 hover:text-text"
     >
       <PlusIcon size={18} aria-hidden="true" />
-      Add AI to {seat.name.toLowerCase()} seat
+      {together.addAi(together.seats[seat.id])}
     </button>
   );
 }
 
 function FilledSeat({ seat, level, onChange, onRemove }: { seat: Seat; level: AiLevel; onChange: () => void; onRemove: () => void }) {
+  const { together, ai } = useCopy();
+  const levelName = ai.levels[level].name;
+  const seatName = together.seats[seat.id];
   return (
     <div className="relative flex size-full flex-col items-center justify-center gap-1 rounded-control bg-surface-raised shadow-ring">
       <RobotIcon size={22} className="text-heat-5" aria-hidden="true" />
@@ -48,15 +53,15 @@ function FilledSeat({ seat, level, onChange, onRemove }: { seat: Seat; level: Ai
         type="button"
         onClick={onChange}
         className="rounded-control px-2 py-1 text-small font-medium text-text underline decoration-line underline-offset-4 hover:decoration-text"
-        aria-label={`${levelName(level)} AI in the ${seat.name.toLowerCase()} seat. Change level`}
+        aria-label={together.changeLevel(levelName, seatName)}
       >
-        {levelName(level)}
+        {levelName}
       </button>
-      <span className="text-caption text-text-faint">{seat.team === "yours" ? "Your partner" : "Opponent"}</span>
+      <span className="text-caption text-text-faint">{seat.team === "yours" ? together.yourPartner : together.opponent}</span>
       <button
         type="button"
         onClick={onRemove}
-        aria-label={`Remove AI from the ${seat.name.toLowerCase()} seat`}
+        aria-label={together.removeAi(seatName)}
         className="absolute top-1 right-1 flex size-8 items-center justify-center rounded-full text-text-faint hover:bg-surface-hover hover:text-text"
       >
         <XIcon size={14} aria-hidden="true" />
@@ -66,6 +71,7 @@ function FilledSeat({ seat, level, onChange, onRemove }: { seat: Seat; level: Ai
 }
 
 function RoomTable() {
+  const { together } = useCopy();
   const [occupants, setOccupants] = useState<Occupants>({ partner: null, left: "hard", right: null });
   const set = (id: string, value: AiLevel | null) => setOccupants((current) => ({ ...current, [id]: value }));
   const filled = Object.values(occupants).filter(Boolean).length;
@@ -73,8 +79,8 @@ function RoomTable() {
   return (
     <div className="panel p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <p className="text-small text-text-muted">Room code</p>
-        <p className="numeric text-heading text-text" aria-label={`Room code ${ROOM_CODE.split("").join(" ")}`}>
+        <p className="text-small text-text-muted">{together.roomCode}</p>
+        <p className="numeric text-heading text-text" aria-label={together.roomCodeLabel(ROOM_CODE)}>
           {ROOM_CODE.slice(0, 4)}
           <span className="text-text-faint"> </span>
           {ROOM_CODE.slice(4)}
@@ -106,41 +112,35 @@ function RoomTable() {
         })}
         <div className="col-start-2 row-start-3 flex flex-col items-center justify-center gap-1 rounded-control bg-text text-page">
           <UserIcon size={22} weight="bold" aria-hidden="true" />
-          <span className="text-small font-semibold">You, the host</span>
+          <span className="text-small font-semibold">{together.host}</span>
         </div>
         <div className="col-start-2 row-start-2 flex items-center justify-center text-center text-caption text-text-faint">
-          Partners sit opposite
+          {together.partnersOpposite}
         </div>
       </div>
       <p role="status" className="mt-4 min-h-6 text-small text-text-muted">
-        {filled === 3 ? "Table's full. In a real room, you'd deal the first hand from here." : `${3 - filled} open ${3 - filled === 1 ? "seat" : "seats"}. Friends with the invite link can take them, or add an AI.`}
+        {filled === 3 ? together.full : together.open(3 - filled)}
       </p>
     </div>
   );
 }
 
-const ROOM_FEATURES = [
-  "Share an 8-character code or an invite link, no accounts needed.",
-  "The server checks every move, and each player only ever receives their own hand.",
-  "Lost your connection? Reloading drops you right back in your seat.",
-  "Spectator links, emotes, a turn timer and a running scoreboard come along too.",
-];
-
 export function PlayTogether() {
+  const { together } = useCopy();
   return (
     <Section
       id="together"
-      title="Get your regular table back together"
-      intro="Open a private room, send the code to three friends, and play from wherever everyone is. Short a player or two? The host can drop an AI into any open seat, at any level."
+      title={together.title}
+      intro={together.intro}
     >
       <div className="grid items-start gap-12 lg:grid-cols-2">
         <div>
           <RoomTable />
-          <p className="mt-3 text-caption text-text-faint">Try it: add, change or remove the AI players.</p>
+          <p className="mt-3 text-caption text-text-faint">{together.tryIt}</p>
         </div>
         <div className="flex flex-col gap-10">
           <ul className="flex flex-col gap-5">
-            {ROOM_FEATURES.map((feature) => (
+            {together.features.map((feature) => (
               <li key={feature} className="flex gap-3 text-body text-text-muted">
                 <span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
                 {feature}
@@ -149,7 +149,7 @@ export function PlayTogether() {
           </ul>
           <Image
             src="/shots/v3-online-lobby-ai.png"
-            alt="The real online lobby: the host in one seat and three Expert AI players filling the rest, split into two teams"
+            alt={together.lobbyAlt}
             width={1280}
             height={860}
             sizes="(min-width: 1024px) 560px, 100vw"

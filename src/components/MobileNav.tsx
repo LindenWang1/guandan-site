@@ -3,11 +3,11 @@
 import { ArrowUpRightIcon, ListIcon, XIcon } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useRef, useState } from "react";
+import { useCopy } from "@/i18n/LocaleProvider";
 import { REPO_URL } from "@/lib/ladder";
 import { useDismiss } from "@/lib/useDismiss";
+import { LanguageSwitch } from "./LanguageSwitch";
 import { buttonClasses } from "./ui/Button";
-
-type NavItem = { href: string; label: string };
 
 const SHEET = {
   hidden: { opacity: 0, clipPath: "inset(0 0 100% 0 round 0 0 20px 20px)" },
@@ -25,7 +25,8 @@ const ITEM = {
 } as const;
 
 /** The section links, folded behind one button on narrow screens. */
-export function MobileNav({ items }: { items: NavItem[] }) {
+export function MobileNav() {
+  const { header } = useCopy();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -33,13 +34,13 @@ export function MobileNav({ items }: { items: NavItem[] }) {
   useDismiss(open, close, rootRef, triggerRef);
 
   return (
-    <div ref={rootRef} className="md:hidden">
+    <div ref={rootRef} className="lg:hidden">
       <button
         ref={triggerRef}
         type="button"
         aria-expanded={open}
         aria-controls="mobile-nav"
-        aria-label={open ? "Close sections menu" : "Open sections menu"}
+        aria-label={open ? header.closeMenu : header.openMenu}
         onClick={() => setOpen((value) => !value)}
         className={buttonClasses({ variant: "ghost", size: "icon" })}
       >
@@ -49,7 +50,7 @@ export function MobileNav({ items }: { items: NavItem[] }) {
         {open && (
           <motion.nav
             id="mobile-nav"
-            aria-label="Sections"
+            aria-label={header.sectionsLabel}
             variants={SHEET}
             initial="hidden"
             animate="shown"
@@ -57,7 +58,7 @@ export function MobileNav({ items }: { items: NavItem[] }) {
             className="absolute inset-x-0 top-16 bg-surface px-5 pt-2 pb-6 shadow-panel"
           >
             <ul className="flex flex-col">
-              {items.map((item) => (
+              {header.nav.map((item) => (
                 <motion.li key={item.href} variants={ITEM}>
                   <a href={item.href} onClick={close} className="flex min-h-14 items-center font-display text-heading font-semibold text-text">
                     {item.label}
@@ -66,9 +67,12 @@ export function MobileNav({ items }: { items: NavItem[] }) {
               ))}
               <motion.li variants={ITEM}>
                 <a href={REPO_URL} className={buttonClasses({ variant: "secondary", className: "mt-3 w-full" })}>
-                  Source code on GitHub
+                  {header.source}
                   <ArrowUpRightIcon size={16} aria-hidden="true" />
                 </a>
+              </motion.li>
+              <motion.li variants={ITEM} className="md:hidden">
+                <LanguageSwitch wide className="mt-2" />
               </motion.li>
             </ul>
           </motion.nav>

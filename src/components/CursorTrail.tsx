@@ -1,8 +1,9 @@
 "use client";
 
-import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
+import { motion, useMotionValue, useSpring } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { useMediaQuery } from "@/lib/useMediaQuery";
+import { useSettledReducedMotion } from "./useSettledReducedMotion";
 
 const SUITS = ["♠", "♥", "♣", "♦"];
 const SPAWN_DISTANCE = 46;
@@ -46,7 +47,7 @@ function makeFlake(x: number, y: number, travel: { dx: number; dy: number }) {
 
 function useCursorEnabled() {
   const finePointer = useMediaQuery("(hover: hover) and (pointer: fine)", false);
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useSettledReducedMotion();
   return finePointer && !reduceMotion;
 }
 

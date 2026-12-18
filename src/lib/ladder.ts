@@ -1,15 +1,7 @@
 export type AiLevel = "expert" | "neural" | "hard" | "medium" | "beginner";
 
-export type AiProfile = { id: AiLevel; name: string; summary: string };
-
 /** Strongest first, as measured in the arena. */
-export const AI_LEVELS: AiProfile[] = [
-  { id: "expert", name: "Expert", summary: "Plans its whole hand, tracks every card played and saves bombs for the moment that counts." },
-  { id: "neural", name: "Neural", summary: "A neural network that learned by playing itself about 1.2 million hands. Expect a bomb-happy style." },
-  { id: "hard", name: "Hard", summary: "Balances its cards, protects its partner's lead and avoids breaking up useful combinations." },
-  { id: "medium", name: "Medium", summary: "Balances its cards and protects its partner's lead." },
-  { id: "beginner", name: "Beginner", summary: "Often plays a random legal move. A gentle place to start." },
-];
+export const AI_LEVELS: AiLevel[] = ["expert", "neural", "hard", "medium", "beginner"];
 
 export type Matchup = { stronger: AiLevel; weaker: AiLevel; winRate: number; levelsPerHand: number };
 
@@ -37,8 +29,6 @@ export function cellFor(row: AiLevel, column: AiLevel): Cell | null {
   if (!reverse) return null;
   return { row, column, winRate: 100 - reverse.winRate, levelsPerHand: -reverse.levelsPerHand };
 }
-
-export const levelName = (id: AiLevel) => AI_LEVELS.find((level) => level.id === id)?.name ?? id;
 
 export const PLAY_URL = "https://lindenwang1.github.io/guandan/";
 export const REPO_URL = "https://github.com/LindenWang1/guandan";

@@ -1,4 +1,4 @@
-import { type Card, isJoker, isWild, levelPower, rankLabel } from "./cards";
+import { type Card, isJoker, isWild, levelPower } from "./cards";
 
 export type ComboKind =
   | "single"
@@ -17,7 +17,11 @@ export type Combo = {
   size: number;
   /** Compared only against combos of the same kind and size. */
   strength: number;
-  label: string;
+  /** The shared rank of a same-rank combo, or the triple of a full house. */
+  rank?: number;
+  /** The bottom and top ranks of a run. */
+  low?: number;
+  high?: number;
 };
 
 const BOMB_KINDS: ComboKind[] = ["bomb", "straightFlush", "jokerBomb"];
@@ -36,20 +40,7 @@ function countByRank(cards: Card[]) {
   return counts;
 }
 
-const plural = (rank: number) => `${rankLabel(rank)}s`;
-
 const SAME_RANK_KINDS: Record<number, ComboKind> = { 1: "single", 2: "pair", 3: "triple" };
-
-function sameRankLabel(kind: ComboKind, rank: number, size: number) {
-  const name = rank >= 16 ? (rank === 17 ? "Big Joker" : "Small Joker") : rankLabel(rank);
-  const labels: Partial<Record<ComboKind, string>> = {
-    single: `Single ${name}`,
-    pair: `Pair of ${rank >= 16 ? `${name}s` : plural(rank)}`,
-    triple: `Three ${plural(rank)}`,
-    bomb: `${size}-card bomb of ${plural(rank)}`,
-  };
-  return labels[kind] ?? name;
-}
 
 function sharedRank({ naturals, wildCount, level }: Split): number | null {
   if (naturals.length === 0) return wildCount > 0 ? level : null;
@@ -70,7 +61,7 @@ function classifySameRank(cards: Card[], parts: Split): Combo | null {
     kind,
     size: cards.length,
     strength: levelPower(rank, parts.level),
-    label: sameRankLabel(kind, rank, cards.length),
+    rank,
   };
 }
 
@@ -94,24 +85,20 @@ function highestRun(parts: Split, length: number, perRank: number): number | nul
   return null;
 }
 
-const topLabel = (top: number) => rankLabel(naturalValue(top));
-const bottomLabel = (top: number, length: number) => rankLabel(naturalValue(top - length + 1));
+const runBounds = (top: number, length: number) => ({ low: naturalValue(top - length + 1), high: naturalValue(top) });
 
-type RunShape = { kind: ComboKind; size: number; length: number; perRank: number; name: string };
+type RunShape = { kind: ComboKind; size: number; length: number; perRank: number };
 
 const RUN_SHAPES: RunShape[] = [
-  { kind: "straight", size: 5, length: 5, perRank: 1, name: "Straight" },
-  { kind: "tube", size: 6, length: 3, perRank: 2, name: "Tube" },
-  { kind: "plate", size: 6, length: 2, perRank: 3, name: "Plate" },
+  { kind: "straight", size: 5, length: 5, perRank: 1 },
+  { kind: "tube", size: 6, length: 3, perRank: 2 },
+  { kind: "plate", size: 6, length: 2, perRank: 3 },
 ];
 
 function classifyRun(cards: Card[], parts: Split): Combo | null {
   for (const shape of RUN_SHAPES.filter((candidate) => candidate.size === cards.length)) {
     const top = highestRun(parts, shape.length, shape.perRank);
-    if (top !== null) {
-      const label = `${shape.name} ${bottomLabel(top, shape.length)} to ${topLabel(top)}`;
-      return { kind: shape.kind, size: cards.length, strength: top, label };
-    }
+    if (top !== null) return { kind: shape.kind, size: cards.length, strength: top, ...runBounds(top, shape.length) };
   }
   return null;
 }
@@ -122,7 +109,7 @@ function classifyStraightFlush(cards: Card[], parts: Split): Combo | null {
   if (!parts.naturals.every((card) => card.suit === suit)) return null;
   const top = highestRun(parts, 5, 1);
   if (top === null) return null;
-  return { kind: "straightFlush", size: 5, strength: top, label: `Straight flush to ${topLabel(top)}` };
+  return { kind: "straightFlush", size: 5, strength: top, ...runBounds(top, 5) };
 }
 
 type FullHouseTry = { counts: Map<number, number>; triple: number; pair: number; wildCount: number };
@@ -154,13 +141,13 @@ function classifyFullHouse(cards: Card[], parts: Split): Combo | null {
     kind: "fullHouse",
     size: 5,
     strength: levelPower(triple, parts.level),
-    label: `Full house, three ${plural(triple)}`,
+    rank: triple,
   };
 }
 
 function classifyJokerBomb(cards: Card[]): Combo | null {
   const allJokers = cards.length === 4 && cards.every(isJoker);
-  return allJokers ? { kind: "jokerBomb", size: 4, strength: 99, label: "Four-joker bomb" } : null;
+  return allJokers ? { kind: "jokerBomb", size: 4, strength: 99 } : null;
 }
 
 const CLASSIFIERS = [classifyJokerBomb, classifyStraightFlush, classifySameRank, classifyFullHouse, classifyRun];

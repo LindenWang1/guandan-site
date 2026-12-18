@@ -55,28 +55,29 @@
   --color-heat-5: var(--heat-5);
   --color-edge: oklch(1 0 0 / 0.08);
   --color-wire: var(--heat-3);
+
+  --text-display--line-height: 0.88;
+  --text-title--line-height: 1.02;
+  --text-heading--line-height: 1.15;
+  --text-lead--line-height: 1.5;
+  --text-body--line-height: 1.6;
+  --text-small--line-height: 1.5;
+  --text-caption--line-height: 1.4;
 }
 
 @theme inline {
-  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-noto-sans-sc), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist), var(--font-noto-sans-sc), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --font-han: var(--font-noto-serif-sc), "Songti SC", serif;
 
   --text-display: clamp(4.5rem, 15vw, 13.5rem);
-  --text-display--line-height: 0.88;
   --text-title: clamp(2.5rem, 5.5vw, 4.25rem);
-  --text-title--line-height: 1.02;
   --text-heading: clamp(1.5rem, 2.4vw, 2rem);
-  --text-heading--line-height: 1.15;
   --text-lead: 1.25rem;
-  --text-lead--line-height: 1.5;
   --text-body: 1rem;
-  --text-body--line-height: 1.6;
   --text-small: 0.875rem;
-  --text-small--line-height: 1.5;
   --text-caption: 0.8125rem;
-  --text-caption--line-height: 1.4;
 
   --radius-chip: 0.125rem;
   --radius-cell: 0.375rem;
@@ -133,6 +134,18 @@
 
   p {
     text-wrap: pretty;
+  }
+}
+
+@layer base {
+  :root:lang(zh-Hans) {
+    --text-display--line-height: 1;
+    --text-title--line-height: 1.2;
+    --text-heading--line-height: 1.35;
+    --text-lead--line-height: 1.75;
+    --text-body--line-height: 1.8;
+    --text-small--line-height: 1.75;
+    --text-caption--line-height: 1.6;
   }
 }
 

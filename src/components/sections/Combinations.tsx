@@ -2,6 +2,8 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useRef, useState, type KeyboardEvent } from "react";
+import type { Copy } from "@/i18n/en";
+import { useCopy } from "@/i18n/LocaleProvider";
 import { hand } from "@/lib/cards";
 import { PlayingCard } from "../PlayingCard";
 import { TiltCard } from "../TiltCard";
@@ -9,32 +11,23 @@ import { Section } from "../ui/Section";
 
 const LEVEL = 2;
 
-type Shape = { id: string; name: string; cards: string; description: string };
+type ShapeId = keyof Copy["shapes"]["items"];
 
-const SHAPES: Shape[] = [
-  { id: "single", name: "Single", cards: "Ks", description: "One card. The level rank outranks the Ace, and only the jokers sit above it." },
-  { id: "pair", name: "Pair", cards: "9h 9c", description: "Two of the same rank. Jokers pair only with their twin, so a Small and a Big Joker never make a pair." },
-  { id: "triple", name: "Triple", cards: "6s 6d 6c", description: "Three of the same rank. Handy for getting rid of mid-sized cards quickly." },
-  { id: "full-house", name: "Full house", cards: "Js Jh Jd 4c 4s", description: "A triple plus a pair. It's ranked by the triple, so the pair can be anything." },
-  { id: "straight", name: "Straight", cards: "8d 9s Th Jc Qd", description: "Five ranks in a row. Aces play low or high, but runs never wrap around from King to 2." },
-  { id: "tube", name: "Tube", cards: "5s 5d 6h 6c 7s 7d", description: "Three pairs in a row. The lowest possible tube is A A 2 2 3 3." },
-  { id: "plate", name: "Plate", cards: "Ts Td Tc Js Jh Jc", description: "Two triples in a row, sometimes called a steel plate. Rare, and a great way to shed six cards at once." },
-  { id: "bomb", name: "Bomb", cards: "8s 8h 8c 8d 8s", description: "Four or more of a kind beats anything ordinary. Among bombs, more cards wins before rank does." },
-  { id: "straight-flush", name: "Straight flush", cards: "9c Tc Jc Qc Kc", description: "Five in a row of one suit. It beats every five-card bomb and loses to six of a kind." },
-  { id: "jokers", name: "Four jokers", cards: "SJ SJ BJ BJ", description: "All four jokers together. Nothing in the game beats it, which is why everyone watches the jokers." },
+const SHAPES: { id: ShapeId; cards: string }[] = [
+  { id: "single", cards: "Ks" },
+  { id: "pair", cards: "9h 9c" },
+  { id: "triple", cards: "6s 6d 6c" },
+  { id: "full-house", cards: "Js Jh Jd 4c 4s" },
+  { id: "straight", cards: "8d 9s Th Jc Qd" },
+  { id: "tube", cards: "5s 5d 6h 6c 7s 7d" },
+  { id: "plate", cards: "Ts Td Tc Js Jh Jc" },
+  { id: "bomb", cards: "8s 8h 8c 8d 8s" },
+  { id: "straight-flush", cards: "9c Tc Jc Qc Kc" },
+  { id: "jokers", cards: "SJ SJ BJ BJ" },
 ];
 
-const BOMB_LADDER = [
-  { label: "4 of a kind", cards: 4 },
-  { label: "5 of a kind", cards: 5 },
-  { label: "Straight flush", cards: 5 },
-  { label: "6 of a kind", cards: 6 },
-  { label: "7 of a kind", cards: 7 },
-  { label: "8 of a kind", cards: 8 },
-  { label: "9 of a kind", cards: 9 },
-  { label: "10 of a kind", cards: 10 },
-  { label: "Four jokers", cards: 4 },
-];
+/** Cards in each bomb on the ladder, lowest first. Names come from the copy in the same order. */
+const BOMB_SIZES = [4, 5, 5, 6, 7, 8, 9, 10, 4];
 
 const KEY_STEPS: Record<string, (index: number, count: number) => number> = {
   ArrowRight: (index, count) => (index + 1) % count,
@@ -60,18 +53,17 @@ function useTabs(count: number) {
 }
 
 function BombLadder() {
+  const { shapes } = useCopy();
   return (
     <figure className="mt-16">
       <figcaption className="mb-6 max-w-2xl">
-        <h3 className="text-heading font-semibold">The bomb ladder</h3>
-        <p className="mt-2 text-body text-text-muted">
-          When bombs collide, climb the steps. Each one beats everything to its left.
-        </p>
+        <h3 className="text-heading font-semibold">{shapes.ladderTitle}</h3>
+        <p className="mt-2 text-body text-text-muted">{shapes.ladderIntro}</p>
       </figcaption>
       <ol className="grid grid-cols-3 items-end gap-2 sm:grid-cols-9">
-        {BOMB_LADDER.map((step, index) => (
+        {shapes.ladder.map((label, index) => (
           <motion.li
-            key={step.label}
+            key={label}
             initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
@@ -79,11 +71,11 @@ function BombLadder() {
             className="flex flex-col justify-end"
           >
             <div
-              className={`flex flex-col justify-end rounded-t-control p-3 ${index === BOMB_LADDER.length - 1 ? "bg-accent text-on-accent" : "bg-surface-raised text-text"}`}
+              className={`flex flex-col justify-end rounded-t-control p-3 ${index === BOMB_SIZES.length - 1 ? "bg-accent text-on-accent" : "bg-surface-raised text-text"}`}
               style={{ minHeight: `${4.5 + index * 1.1}rem` }}
             >
-              <span className="numeric text-caption opacity-80">{step.cards} cards</span>
-              <span className="text-small font-medium">{step.label}</span>
+              <span className="numeric text-caption opacity-80">{shapes.cardCount(BOMB_SIZES[index])}</span>
+              <span className="text-small font-medium">{label}</span>
             </div>
           </motion.li>
         ))}
@@ -93,18 +85,20 @@ function BombLadder() {
 }
 
 export function Combinations() {
+  const { shapes } = useCopy();
   const { active, setActive, tabRefs, onKeyDown } = useTabs(SHAPES.length);
   const shape = SHAPES[active];
+  const words = shapes.items[shape.id];
   const cards = hand(shape.cards, shape.id);
 
   return (
     <Section
       id="combinations"
-      title="Ten shapes to learn, and only one rule"
-      intro="Whoever leads picks the shape. Everyone after has to play the same shape, only higher, or drop a bomb. Pick a shape to see it."
+      title={shapes.title}
+      intro={shapes.intro}
     >
       <div className="grid gap-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
-        <div role="tablist" aria-label="Combinations" aria-orientation="vertical" onKeyDown={onKeyDown} className="flex flex-wrap gap-1.5 lg:flex-col">
+        <div role="tablist" aria-label={shapes.tablist} aria-orientation="vertical" onKeyDown={onKeyDown} className="flex flex-wrap gap-1.5 lg:flex-col">
           {SHAPES.map((item, index) => {
             const selected = index === active;
             return (
@@ -131,7 +125,7 @@ export function Combinations() {
                     transition={{ type: "spring", duration: 0.4, bounce: 0 }}
                   />
                 )}
-                <span className="relative">{item.name}</span>
+                <span className="relative">{shapes.items[item.id].name}</span>
               </button>
             );
           })}
@@ -164,8 +158,8 @@ export function Combinations() {
             </AnimatePresence>
           </div>
           <div className="relative mt-8 max-w-xl">
-            <h3 className="text-heading font-semibold">{shape.name}</h3>
-            <p className="mt-2 text-body text-text-muted">{shape.description}</p>
+            <h3 className="text-heading font-semibold">{words.name}</h3>
+            <p className="mt-2 text-body text-text-muted">{words.description}</p>
           </div>
         </div>
       </div>

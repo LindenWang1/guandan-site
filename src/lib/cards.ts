@@ -19,14 +19,6 @@ const SUIT_GLYPHS: Record<Suit, string> = {
   joker: "★",
 };
 
-const SUIT_NAMES: Record<Suit, string> = {
-  spades: "spades",
-  hearts: "hearts",
-  clubs: "clubs",
-  diamonds: "diamonds",
-  joker: "joker",
-};
-
 const SUIT_ORDER: Record<Suit, number> = { spades: 0, hearts: 1, clubs: 2, diamonds: 3, joker: 4 };
 
 export const rankLabel = (rank: number) => FACE_NAMES[rank] ?? String(rank);
@@ -35,13 +27,6 @@ export const suitOrder = (suit: Suit) => SUIT_ORDER[suit];
 export const isJoker = (card: Card) => card.rank >= SMALL_JOKER;
 export const isRed = (card: Card) => card.suit === "hearts" || card.suit === "diamonds" || card.rank === BIG_JOKER;
 export const isWild = (card: Card, level: number) => card.suit === "hearts" && card.rank === level;
-
-export function cardName(card: Card, level?: number) {
-  if (card.rank === BIG_JOKER) return "Big Joker";
-  if (card.rank === SMALL_JOKER) return "Small Joker";
-  const name = `${rankLabel(card.rank)} of ${SUIT_NAMES[card.suit]}`;
-  return level !== undefined && isWild(card, level) ? `${name}, wild` : name;
-}
 
 const SUIT_CODES: Record<string, Suit> = { s: "spades", h: "hearts", c: "clubs", d: "diamonds" };
 const RANK_CODES: Record<string, number> = { T: 10, J: 11, Q: 12, K: 13, A: 14, SJ: SMALL_JOKER, BJ: BIG_JOKER };

@@ -13,7 +13,9 @@ import {
   useTransform,
   type ValueAnimationTransition,
 } from "motion/react";
-import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { type PointerEvent, useEffect, useRef, useState } from "react";
+import { HanText } from "@/i18n/HanText";
+import { useCopy } from "@/i18n/LocaleProvider";
 import { hand } from "@/lib/cards";
 import { CARD_COUNT, cardPoses, cardTimes, type Pose, stageAt, TIMELINE } from "@/lib/formations";
 import { PLAY_URL } from "@/lib/ladder";
@@ -140,11 +142,12 @@ function useFade(progress: MotionValue<number>, window: number[]) {
 
 function TableLayer({ progress }: { progress: MotionValue<number> }) {
   const opacity = useFade(progress, [0.54, 0.62, 0.75, 0.83]);
+  const { seats: names } = useCopy().story;
   const seats = [
-    { label: "You", className: "left-1/2 top-[calc(50%+318px)] -translate-x-1/2" },
-    { label: "Partner", className: "left-1/2 top-[calc(50%-400px)] -translate-x-1/2" },
-    { label: "Opponent", className: "left-[calc(50%-560px)] top-1/2 -translate-y-1/2" },
-    { label: "Opponent", className: "left-[calc(50%+470px)] top-1/2 -translate-y-1/2" },
+    { label: names.you, className: "left-1/2 top-[calc(50%+318px)] -translate-x-1/2" },
+    { label: names.partner, className: "left-1/2 top-[calc(50%-400px)] -translate-x-1/2" },
+    { label: names.opponent, className: "right-[calc(50%+470px)] top-1/2 -translate-y-1/2" },
+    { label: names.opponent, className: "left-[calc(50%+470px)] top-1/2 -translate-y-1/2" },
   ];
   return (
     <motion.div style={{ opacity }} className="pointer-events-none absolute inset-0">
@@ -171,14 +174,17 @@ function EggSeal({ progress }: { progress: MotionValue<number> }) {
 }
 
 function Headline({ progress }: { progress: MotionValue<number> }) {
+  const { story, locale } = useCopy();
   const opacity = useTransform(progress, [0, 0.07], [1, 0]);
   const y = useTransform(progress, [0, 0.07], [0, -60]);
   return (
     <motion.p
       style={{ opacity, y }}
-      className="absolute inset-x-0 top-[70px] text-center font-display text-[230px] leading-none font-bold text-text"
+      className={`absolute inset-x-0 top-[70px] text-center text-[230px] leading-none font-bold text-text ${
+        locale === "zh" ? "font-han font-black" : "font-display"
+      }`}
     >
-      <CardScramble text="Guandan" />
+      <CardScramble text={story.headline} />
     </motion.p>
   );
 }
@@ -223,37 +229,8 @@ function Stage({ progress, scale, canShuffle }: { progress: MotionValue<number>;
   );
 }
 
-type Caption = { title: ReactNode; body: string };
-
-const CAPTIONS: Caption[] = [
-  {
-    title: "The partnership card game, dealt in your browser",
-    body: "Team up with friends in a private room, or practice against five levels of AI whenever you have ten minutes. Tap the deck to shuffle it, or scroll to deal.",
-  },
-  {
-    title: (
-      <>
-        <span lang="zh-Hans">掼蛋</span> reads, literally, as &ldquo;throw eggs&rdquo;
-      </>
-    ),
-    body: "It started in Jiangsu and is now played all over China, at kitchen tables, in parks and on every phone.",
-  },
-  {
-    title: "Two decks, 108 cards, 27 in your hand",
-    body: "That's a big hand. Half the game is learning to see the shapes hiding in it: runs, triples, bombs.",
-  },
-  {
-    title: "Two teams, and your partner sits across from you",
-    body: "Play runs counterclockwise. You win or lose together, so feeding your partner the lead matters as much as playing your own cards.",
-  },
-  {
-    title: "Your seat is ready",
-    body: "Practice runs entirely in your browser, saves your progress and keeps your stats.",
-  },
-];
-
 function CaptionPanel({ stage }: { stage: number }) {
-  const caption = CAPTIONS[stage];
+  const caption = useCopy().story.captions[stage];
   return (
     <div className="absolute inset-x-0 bottom-0 flex h-[32%] items-start justify-center px-5 sm:h-[28%]">
       <AnimatePresence mode="wait" initial={false}>
@@ -265,7 +242,9 @@ function CaptionPanel({ stage }: { stage: number }) {
           transition={{ duration: 0.3, ease: "easeOut" }}
           className="flex max-w-2xl flex-col items-center text-center"
         >
-          <p className="font-display text-heading font-semibold text-text">{caption.title}</p>
+          <p className="font-display text-heading font-semibold text-text">
+            <HanText text={caption.title} />
+          </p>
           <p className="prose-measure mt-3 text-body text-text-muted sm:text-lead">{caption.body}</p>
           <CaptionActions stage={stage} />
         </motion.div>
@@ -275,27 +254,29 @@ function CaptionPanel({ stage }: { stage: number }) {
 }
 
 function CaptionActions({ stage }: { stage: number }) {
+  const { story } = useCopy();
   if (stage === 0) {
     return (
       <span className="mt-6 flex items-center gap-2 text-small text-text-faint">
         <ArrowDownIcon size={16} className="motion-safe:animate-bounce" aria-hidden="true" />
-        Keep scrolling
+        {story.keepScrolling}
       </span>
     );
   }
-  if (stage !== CAPTIONS.length - 1) return null;
+  if (stage !== story.captions.length - 1) return null;
   return (
     <a
       href="#try"
       className="mt-5 rounded-control text-small text-text underline decoration-line underline-offset-4 transition-[text-decoration-color] duration-150 hover:decoration-text"
     >
-      Or try a hand right here first
+      {story.tryFirst}
     </a>
   );
 }
 
 /** The real button the final card frame is built around. Shares the stage's box so it sits dead centre. */
 function FramedCta({ visible }: { visible: boolean }) {
+  const { story } = useCopy();
   const roomy = useMediaQuery("(min-width: 640px)");
   return (
     <div className="pointer-events-none absolute inset-x-0 top-16 bottom-[32%] flex items-center justify-center sm:bottom-[28%]">
@@ -309,7 +290,7 @@ function FramedCta({ visible }: { visible: boolean }) {
           >
             <Magnetic>
               <LinkButton href={PLAY_URL} variant="primary" size={roomy ? "lg" : "md"} className="shadow-panel">
-                Play against the AI
+                {story.cta}
               </LinkButton>
             </Magnetic>
           </motion.div>
@@ -327,7 +308,10 @@ function StoryProgress({ progress }: { progress: MotionValue<number> }) {
   );
 }
 
+const FINAL_STAGE = 4;
+
 export function DeckStory() {
+  const { story } = useCopy();
   const sectionRef = useRef<HTMLElement>(null);
   const { scrollYProgress: rawProgress } = useScroll({ target: sectionRef, offset: ["start start", "end end"] });
   const scrollYProgress = useSpring(rawProgress, STORY_SPRING);
@@ -344,10 +328,10 @@ export function DeckStory() {
   return (
     <section id="top" ref={sectionRef} aria-labelledby="hero-heading" className="relative h-[560vh]">
       <h1 id="hero-heading" className="sr-only">
-        Guandan, the partnership card game
+        {story.heading}
       </h1>
       <div className="sr-only">
-        {CAPTIONS.map((caption, index) => (
+        {story.captions.map((caption, index) => (
           <p key={index}>
             {caption.title} {caption.body}
           </p>
@@ -358,8 +342,8 @@ export function DeckStory() {
         <div className="lacquer-sheen absolute inset-0" aria-hidden="true" />
         <StoryProgress progress={scrollYProgress} />
         <Stage progress={scrollYProgress} scale={scale} canShuffle={stage === 0} />
-        <FramedCta visible={stage === CAPTIONS.length - 1} />
-        <div aria-hidden={stage !== CAPTIONS.length - 1} className="contents">
+        <FramedCta visible={stage === FINAL_STAGE} />
+        <div aria-hidden={stage !== FINAL_STAGE} className="contents">
           <CaptionPanel stage={stage} />
         </div>
       </div>
