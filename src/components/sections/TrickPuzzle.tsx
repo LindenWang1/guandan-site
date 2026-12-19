@@ -10,6 +10,7 @@ import { beats, classify } from "@/lib/combos";
 import { PUZZLE_LEVEL, PUZZLES, type Puzzle } from "@/lib/puzzles";
 import { PlayingCard } from "../PlayingCard";
 import { Button } from "../ui/Button";
+import { FeltSurface } from "../ui/FeltSurface";
 import { Section } from "../ui/Section";
 
 const MOVE = { type: "spring", duration: 0.45, bounce: 0 } as const;
@@ -162,8 +163,7 @@ export function TrickPuzzle() {
       intro={text.intro}
     >
       <div className="rounded-panel-outer bg-surface p-2 shadow-panel">
-        <div className="felt relative overflow-hidden rounded-panel px-4 py-8 sm:px-10 sm:py-10">
-          <div className="felt-weave absolute inset-0" aria-hidden="true" />
+        <FeltSurface className="rounded-panel px-4 py-8 sm:px-10 sm:py-10">
           <div className="relative flex items-center justify-between gap-4">
             <p ref={progressRef} tabIndex={-1} className="text-small text-text-muted tabular-nums focus:outline-none">
               {text.progress(index + 1, PUZZLES.length)}
@@ -203,7 +203,7 @@ export function TrickPuzzle() {
               </div>
             </div>
           </LayoutGroup>
-        </div>
+        </FeltSurface>
 
         <div className="min-h-28 px-4 py-5 sm:px-8">
           <p role="status" className="sr-only">

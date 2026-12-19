@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useCopy } from "@/i18n/LocaleProvider";
 import type { AiLevel } from "@/lib/ladder";
 import { Section } from "../ui/Section";
+import { FeltSurface } from "../ui/FeltSurface";
 import { TEXT_LINK_CLASSES } from "../ui/TextLink";
 
 const SEAT_LEVELS: AiLevel[] = ["beginner", "medium", "hard", "expert"];
@@ -87,11 +88,11 @@ function RoomTable() {
           {ROOM_CODE.slice(4)}
         </p>
       </div>
-      <div className="felt mt-5 grid aspect-[4/3] grid-cols-3 grid-rows-3 gap-2 rounded-panel p-3 sm:gap-3 sm:p-4">
+      <FeltSurface className="mt-5 grid aspect-[4/3] grid-cols-3 grid-rows-3 gap-2 rounded-panel p-3 sm:gap-3 sm:p-4">
         {SEATS.map((seat) => {
           const level = occupants[seat.id];
           return (
-            <div key={seat.id} className={`${seat.position} min-h-24`}>
+            <div key={seat.id} className={`relative ${seat.position} min-h-24`}>
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.div
                   key={level ?? "open"}
@@ -111,14 +112,14 @@ function RoomTable() {
             </div>
           );
         })}
-        <div className="col-start-2 row-start-3 flex flex-col items-center justify-center gap-1 rounded-control bg-text text-page">
+        <div className="relative col-start-2 row-start-3 flex flex-col items-center justify-center gap-1 rounded-control bg-text text-page">
           <UserIcon size={22} weight="bold" aria-hidden="true" />
           <span className="text-small font-semibold">{together.host}</span>
         </div>
-        <div className="col-start-2 row-start-2 flex items-center justify-center text-center text-caption text-text-muted">
+        <div className="relative col-start-2 row-start-2 flex items-center justify-center text-center text-caption text-text-muted">
           {together.partnersOpposite}
         </div>
-      </div>
+      </FeltSurface>
       <p role="status" className="mt-4 min-h-6 text-small text-text-muted">
         {filled === 3 ? together.full : together.open(3 - filled)}
       </p>
@@ -154,7 +155,7 @@ export function PlayTogether() {
             width={1280}
             height={860}
             sizes="(min-width: 1024px) 560px, 100vw"
-            className="h-auto w-full rounded-panel outline outline-1 -outline-offset-1 outline-white/10"
+            className="h-auto w-full rounded-panel shadow-ring"
           />
         </div>
       </div>

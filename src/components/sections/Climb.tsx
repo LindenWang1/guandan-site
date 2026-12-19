@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useCopy } from "@/i18n/LocaleProvider";
 import { isHandOver, type Outcome, outcomeOf, type SeatId, teamOf } from "@/lib/finish";
 import { Button } from "../ui/Button";
+import { FeltSurface } from "../ui/FeltSurface";
 import { Section } from "../ui/Section";
 
 const RANKS = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"];
@@ -137,8 +138,7 @@ export function Climb() {
     <Section id="climb" title={climb.title} intro={climb.intro}>
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="rounded-panel-outer bg-surface p-2 shadow-panel">
-          <div role="group" aria-label={climb.tableLabel} className="felt relative grid aspect-square grid-cols-3 grid-rows-3 gap-2 overflow-hidden rounded-panel p-3 sm:aspect-[4/3] sm:gap-3 sm:p-5">
-            <div className="felt-weave absolute inset-0" aria-hidden="true" />
+          <FeltSurface role="group" aria-label={climb.tableLabel} className="grid aspect-square grid-cols-3 grid-rows-3 gap-2 rounded-panel p-3 sm:aspect-[4/3] sm:gap-3 sm:p-5">
             {(Object.keys(SEAT_PLACEMENT) as SeatId[]).map((seat) => (
               <div key={seat} className={`relative ${SEAT_PLACEMENT[seat]}`}>
                 <SeatButton seat={seat} place={placeOf(seat)} onTap={() => tap(seat)} disabled={over || order.includes(seat)} />
@@ -151,7 +151,7 @@ export function Climb() {
                 </motion.p>
               </AnimatePresence>
             </div>
-          </div>
+          </FeltSurface>
         </div>
         <ResultPanel outcome={outcome} canReset={order.length > 0} onReset={() => setOrder([])} />
       </div>

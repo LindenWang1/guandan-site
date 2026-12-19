@@ -7,6 +7,7 @@ import { useCopy } from "@/i18n/LocaleProvider";
 import { hand } from "@/lib/cards";
 import { PlayingCard } from "../PlayingCard";
 import { TiltCard } from "../TiltCard";
+import { FeltSurface } from "../ui/FeltSurface";
 import { Section } from "../ui/Section";
 
 const LEVEL = 2;
@@ -131,13 +132,12 @@ export function Combinations() {
           })}
         </div>
 
-        <div
+        <FeltSurface
           id="shape-panel"
           role="tabpanel"
           aria-labelledby={`tab-${shape.id}`}
-          className="felt relative flex min-h-80 flex-col justify-between overflow-hidden rounded-panel p-6 shadow-panel sm:p-10"
+          className="flex min-h-80 flex-col justify-between rounded-panel p-6 shadow-panel sm:p-10"
         >
-          <div className="felt-weave absolute inset-0" aria-hidden="true" />
           <div className="relative flex min-h-44 items-center justify-center">
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.div key={shape.id} className="flex" exit={{ opacity: 0, transition: { duration: 0.12 } }}>
@@ -161,7 +161,7 @@ export function Combinations() {
             <h3 className="text-heading font-semibold">{words.name}</h3>
             <p className="mt-2 text-body text-text-muted">{words.description}</p>
           </div>
-        </div>
+        </FeltSurface>
       </div>
       <BombLadder />
     </Section>

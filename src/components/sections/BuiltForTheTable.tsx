@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { useCopy } from "@/i18n/LocaleProvider";
 import { Section } from "../ui/Section";
+import { ToggleButton } from "../ui/ToggleButton";
 import { HandSorter } from "./HandSorter";
 
 type Language = "en" | "zh";
@@ -48,18 +49,9 @@ function LanguageDemo() {
         <h3 className="text-lead font-semibold">{table.languageTitle}</h3>
         <div className="flex rounded-control bg-page p-1" role="group" aria-label={table.languageGroup}>
           {LANGUAGE_OPTIONS.map((option) => (
-            <button
-              key={option.id}
-              type="button"
-              lang={option.lang}
-              aria-pressed={language === option.id}
-              onClick={() => setLanguage(option.id)}
-              className={`min-h-9 rounded-cell px-3 text-small transition-colors duration-150 ${
-                language === option.id ? "bg-surface-raised text-text shadow-ring" : "text-text-muted hover:text-text"
-              }`}
-            >
+            <ToggleButton key={option.id} lang={option.lang} selected={language === option.id} onClick={() => setLanguage(option.id)}>
               {option.label}
-            </button>
+            </ToggleButton>
           ))}
         </div>
       </div>
@@ -112,7 +104,7 @@ export function BuiltForTheTable() {
           width={1440}
           height={900}
           sizes="(min-width: 1152px) 1152px, 100vw"
-          className="h-auto w-full rounded-panel outline outline-1 -outline-offset-1 outline-white/10"
+          className="h-auto w-full rounded-panel shadow-ring"
         />
         <figcaption className="mt-4 text-caption text-text-faint">{table.shotCaption}</figcaption>
       </figure>

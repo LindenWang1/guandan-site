@@ -4,6 +4,8 @@ import { LayoutGroup, motion } from "motion/react";
 import { useState } from "react";
 import { useCopy } from "@/i18n/LocaleProvider";
 import { type Card, byLevelOrder, bySuit, hand, levelPower } from "@/lib/cards";
+import { FeltSurface } from "../ui/FeltSurface";
+import { ToggleButton } from "../ui/ToggleButton";
 import { PlayingCard } from "../PlayingCard";
 
 const LEVEL = 2;
@@ -74,25 +76,16 @@ export function HandSorter() {
   const [mode, setMode] = useState<SortMode>("dealt");
   return (
     <div className="panel overflow-hidden p-2">
-      <div className="felt relative flex min-h-72 items-end justify-center overflow-hidden rounded-panel-inner px-2 pb-8 sm:px-4">
-        <div className="felt-weave absolute inset-0" aria-hidden="true" />
+      <FeltSurface className="flex min-h-72 items-end justify-center rounded-panel-inner px-2 pb-8 sm:px-4">
         <div className="relative w-full" role="img" aria-label={table.sorterLabel(table.sortModes[mode])}>
           <LayoutGroup id="sorter">{mode === "stack" ? <Stacks cards={DEALT} /> : <Row cards={SORTERS[mode](DEALT)} />}</LayoutGroup>
         </div>
-      </div>
+      </FeltSurface>
       <div className="flex flex-wrap gap-1.5 p-3" role="group" aria-label={table.sortLabel}>
         {MODES.map((item) => (
-          <button
-            key={item}
-            type="button"
-            aria-pressed={mode === item}
-            onClick={() => setMode(item)}
-            className={`min-h-10 rounded-control px-4 text-small transition-colors duration-150 ${
-              mode === item ? "bg-text text-page" : "text-text-muted hover:bg-surface-raised hover:text-text"
-            }`}
-          >
+          <ToggleButton key={item} selected={mode === item} onClick={() => setMode(item)}>
             {table.sortModes[item]}
-          </button>
+          </ToggleButton>
         ))}
       </div>
     </div>

@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Guandan Site
 
-## Getting Started
+The website for [Guandan](https://github.com/LindenWang1/guandan), the four-player partnership card game from Jiangsu, playable free in your browser at [lindenwang1.github.io/guandan](https://lindenwang1.github.io/guandan/). The site explains the game in English at `/` and Simplified Chinese at `/zh`, with a trick puzzle you can play, a combinations explorer, a level-climbing demo, the AI ladder results and a short FAQ.
 
-First, run the development server:
+## Running it
+
+You need Node 20 or newer and pnpm.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm dev        # http://localhost:3000
+pnpm lint       # ESLint, including a cyclomatic complexity limit of 10
+pnpm build      # production build, which also type-checks
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Deploying
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The site is a standard Next.js app and deploys to Vercel with no extra settings. Set `NEXT_PUBLIC_SITE_URL` to the public address (for example `https://guandan.example.com`) so share links, the sitemap and language alternates use it. On Vercel the production domain is picked up automatically when the variable is unset.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The share images are drawn at build time and fetch only the glyphs they need from Google Fonts, so builds need network access.
 
-## Learn More
+## Where things live
 
-To learn more about Next.js, take a look at the following resources:
+- `src/i18n/en.ts` and `src/i18n/zh.ts` hold every word of copy. Change text there, not in components.
+- `src/app/globals.css` defines the color, type, radius and shadow tokens.
+- `src/components/ui` holds the shared building blocks: `Button`, `Section`, `TextLink`, `ToggleButton` and `FeltSurface`.
+- `src/components/sections` has one file per section of the page.
+- `src/lib` has the card rules used by the puzzle and explorer, the AI ladder figures and Chinese phrase splitting.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## License
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+MIT, like the game.
