@@ -35,8 +35,8 @@ const SEAT_NAMES: Record<SeatId, string> = { you: "你", right: "下家", partne
 export const zh: Copy = {
   locale: "zh",
   meta: {
-    title: "掼蛋：和朋友在线组队，也能和 AI 练手",
-    description: "和朋友在私人房间里打掼蛋，或者和五个难度的 AI 练习，其中有一个靠自我对弈学会这门游戏的神经网络。",
+    title: "掼蛋：在浏览器里免费开打的搭档纸牌游戏",
+    description: "在浏览器里和五个难度的 AI 打掼蛋，其中有一个靠自我对弈学会这门游戏的神经网络。也可以自己搭建服务器，和朋友开私人房间。",
   },
   switchLanguage: { label: "English", lang: "en", href: "/" },
   header: {
@@ -57,7 +57,7 @@ export const zh: Copy = {
     trigger: "开始游戏",
     label: "游戏方式",
     practice: { label: "和 AI 练习", detail: "五个难度，从入门到专家" },
-    room: { label: "开一个私人房间", detail: "分享房间码，空位可以让 AI 补上" },
+    room: { label: "搭建私人房间", detail: "部署一个免费服务器，再分享房间码" },
     source: { label: "查看源代码", detail: "规则、AI 和服务器都在 GitHub 上" },
   },
   rules: {
@@ -86,7 +86,7 @@ export const zh: Copy = {
       },
       {
         title: "进贡",
-        body: "输的一方把手里最大的牌进贡给赢家，赢家再还一张 10 或以下的牌。如果输的一方握有两张大王，就可以抗贡。",
+        body: "输的一方把除逢人配外最大的牌进贡给赢家，赢家再还一张 10 或以下的牌。如果输的一方握有两张大王，就可以抗贡。",
       },
     ],
     practice: "开一局练习",
@@ -104,15 +104,15 @@ export const zh: Copy = {
     captions: [
       {
         title: "两人搭档的纸牌游戏，在浏览器里开打",
-        body: "在私人房间里和朋友组队，或者有空的时候和五个难度的 AI 练几局。点一下牌堆可以洗牌，往下滚动就开始发牌。",
+        body: "有空的时候，和五个难度的 AI 练几局。点一下牌堆可以洗牌，往下滚动就开始发牌。",
       },
       {
         title: "“掼蛋”，字面意思是“扔鸡蛋”",
-        body: "它起源于江苏，如今已经传遍全国，饭桌上、公园里，每个人的手机里都有一局。",
+        body: "它起源于江苏，如今已经传到全国很多地方，公园里、手机上都能看到有人在打。",
       },
       {
         title: "两副牌，108 张，你手里有 27 张",
-        body: "这手牌可不小。一半的功夫在于看出藏在里面的牌型：顺子、三张、炸弹。",
+        body: "这手牌可不小，一半的功夫在于看出藏在里面的牌型。",
       },
       {
         title: "两队对抗，搭档就坐在你对面",
@@ -120,7 +120,7 @@ export const zh: Copy = {
       },
       {
         title: "你的座位已经备好",
-        body: "练习完全在浏览器里运行，会自动保存进度和战绩。",
+        body: "练习完全在浏览器里运行，下次打开还能接着打。",
       },
     ],
     seats: { you: "你", partner: "搭档", opponent: "对手" },
@@ -130,7 +130,7 @@ export const zh: Copy = {
   },
   hero: {
     fanLabel: "九张展开的手牌，红桃 2 作为逢人配闪着光",
-    body: "掼蛋是来自江苏的四人搭档纸牌游戏，现在可以直接在浏览器里玩。在私人房间里和朋友组队，或者抽出十分钟，和五个难度的 AI 练几局。",
+    body: "掼蛋是来自江苏的四人搭档纸牌游戏，现在可以直接在浏览器里玩。抽出十分钟，就能和五个难度的 AI 练几局。",
     tryHere: "先在这里试一手",
     footnote: "免费开源，支持英文和简体中文。",
   },
@@ -210,8 +210,8 @@ export const zh: Copy = {
     move: (fromRank: string, toRank: string) => `从 ${fromRank} 升到 ${toRank}`,
     tribute: (bothPay: boolean, first: SeatId, last: SeatId) =>
       bothPay
-        ? "下一局进贡：输的两家各交出手里最大的牌，赢家各还一张 10 或以下的牌。"
-        : `下一局进贡：${SEAT_NAMES[last]}把最大的牌进贡给${SEAT_NAMES[first]}，${SEAT_NAMES[first]}再还一张 10 或以下的牌。`,
+        ? "下一局进贡：输的两家各交出除逢人配外最大的牌，赢家各还一张 10 或以下的牌。"
+        : `下一局进贡：${SEAT_NAMES[last]}把除逢人配外最大的牌进贡给${SEAT_NAMES[first]}，${SEAT_NAMES[first]}再还一张 10 或以下的牌。`,
     skipTribute: "输的一方如果握有两张大王，就可以抗贡。",
     reset: "重新来",
     tableLabel: "四个座位，按出完牌的顺序点选",
@@ -231,13 +231,13 @@ export const zh: Copy = {
     },
     versus: (name: string) => `对${name}`,
     cellLabel: (row: string, column: string, winRate: number) => `${row}对${column}：赢下 ${winRate}% 的局`,
-    legend: "行方对列方的胜率",
+    legend: "左侧 AI 对上方 AI 的胜率",
     dotsLabel: (wins: number) => `100 个点中有 ${wins} 个被填满，每个点代表 10 局`,
     dotsNote: "每个点代表 10 局，实心的点是较强一方赢下的局。",
     against: (row: string, column: string) => `${row}对${column}`,
     detailBefore: (name: string) => `是${name}在 1,000 局中的胜率，平均每局多升 `,
     detailAfter: " 级。",
-    opponentsTitle: "挑一个和你过招的 AI",
+    opponentsTitle: "为另外三个座位选一个难度",
   },
   neural: {
     title: "一个自学掼蛋的神经网络",
@@ -262,8 +262,8 @@ export const zh: Copy = {
   },
   together: {
     title: "把老牌友重新凑齐一桌",
-    intro: "开一个私人房间，把房间码发给三位朋友，大家在哪里都能一起打。少一两个人？房主可以在任何空位放一个 AI，难度随你选。",
-    seats: { partner: "搭档", left: "左边", right: "右边" } as Record<string, string>,
+    intro: "用免费的 Cloudflare 账号部署一份自己的游戏，就能开私人房间，把房间码发给三位朋友，大家在哪里都能一起打。少一两个人？房主可以在任何空位放一个入门到专家级的 AI。",
+    seats: { partner: "搭档", left: "上家", right: "下家" } as Record<string, string>,
     addAi: (seat: string) => `在${seat}的座位添加 AI`,
     changeLevel: (level: string, seat: string) => `${seat}座位上的${level} AI，点击更换难度`,
     removeAi: (seat: string) => `移除${seat}座位上的 AI`,
@@ -295,7 +295,7 @@ export const zh: Copy = {
     languageNote: "你可以用中文打，搭档用英文打，坐在同一张牌桌上。",
     detailsTitle: "让它像你自己牌桌的小细节",
     details:
-      "卡住时有提示，手快时有键盘快捷键，还有三种牌桌主题、音效和发牌动画。练习时可以调整 AI 的出牌速度，也可以开启悔牌，撤回上一步。所有动画都会遵循你的“减少动态效果”设置。",
+      "卡住的时候有提示，喜欢打得快可以用键盘快捷键，另外还有牌桌主题、音效和发牌动画。练习时可以调整 AI 的出牌速度，也可以开启悔牌，撤回上一步。所有动画都会遵循你的“减少动态效果”设置。",
     shotAlt: "一局进行中：桌上是一个含逢人配红桃 2 的四张炸弹，每个座位旁有进贡标记，21 张手牌排成一行",
     shotCaption: "真实牌桌，对局进行中。一块笔记本屏幕就能装下全部内容，手机上也能玩。",
   },
@@ -308,7 +308,7 @@ export const zh: Copy = {
       },
       {
         question: "需要注册账号吗？",
-        answer: "不需要。练习进度保存在你的浏览器里，私人房间只需要房主分享的 8 位房间码。",
+        answer: "不需要。练习进度保存在你的浏览器里；在部署好的服务器上，私人房间只需要房主分享的 8 位房间码。",
       },
       {
         question: "手机上能玩吗？",
@@ -330,7 +330,7 @@ export const zh: Copy = {
   },
   final: {
     title: "给自己发一手牌吧，AI 随时奉陪。",
-    body: "练习完全在浏览器里运行，会保存进度和战绩。想先好好学一遍的话，游戏里有九节课的教程。",
+    body: "想先好好学一遍的话，游戏里有九节课的教程，你的进度和战绩都保存在浏览器里。",
     play: "和 AI 打一局",
     server: "搭建自己的服务器",
     credit: "掼蛋项目，作者 Linden Wang，2026 年。MIT 许可证。",

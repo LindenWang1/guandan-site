@@ -1,7 +1,7 @@
 "use client";
 
 import { useCopy } from "@/i18n/LocaleProvider";
-import { PLAY_URL, REPO_URL } from "@/lib/ladder";
+import { DEPLOY_URL, PLAY_URL } from "@/lib/ladder";
 import { CardRiver } from "../CardRiver";
 import { Magnetic } from "../Magnetic";
 import { Seal } from "../Seal";
@@ -27,7 +27,7 @@ export function FinalCall() {
               {final.play}
             </LinkButton>
           </Magnetic>
-          <LinkButton href={REPO_URL} variant="secondary" size="lg">
+          <LinkButton href={DEPLOY_URL} variant="secondary" size="lg">
             {final.server}
           </LinkButton>
         </div>

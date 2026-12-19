@@ -114,7 +114,7 @@ function RoomTable() {
           <UserIcon size={22} weight="bold" aria-hidden="true" />
           <span className="text-small font-semibold">{together.host}</span>
         </div>
-        <div className="col-start-2 row-start-2 flex items-center justify-center text-center text-caption text-text-faint">
+        <div className="col-start-2 row-start-2 flex items-center justify-center text-center text-caption text-text-muted">
           {together.partnersOpposite}
         </div>
       </div>

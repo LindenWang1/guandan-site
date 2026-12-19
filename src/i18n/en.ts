@@ -7,11 +7,13 @@ const SUIT_NAMES: Record<Suit, string> = { spades: "spades", hearts: "hearts", c
 const JOKER_NAMES: Record<number, string> = { [SMALL_JOKER]: "Small Joker", [BIG_JOKER]: "Big Joker" };
 
 const rankName = (rank: number) => JOKER_NAMES[rank] ?? rankLabel(rank);
+const SPOKEN_RANKS: Record<number, string> = { 11: "Jack", 12: "Queen", 13: "King", 14: "Ace" };
+const spokenRank = (rank: number) => SPOKEN_RANKS[rank] ?? rankLabel(rank);
 const plural = (rank: number) => `${rankName(rank)}s`;
 
 function cardName(card: Card, level?: number) {
   if (card.suit === "joker") return rankName(card.rank);
-  const name = `${rankLabel(card.rank)} of ${SUIT_NAMES[card.suit]}`;
+  const name = `${spokenRank(card.rank)} of ${SUIT_NAMES[card.suit]}`;
   return level !== undefined && isWild(card, level) ? `${name}, wild` : name;
 }
 
@@ -36,9 +38,9 @@ const LEVEL_WORDS: Record<number, string> = { 1: "one level", 2: "two levels", 3
 export const en = {
   locale: "en",
   meta: {
-    title: "Guandan: the partnership card game, online and against AI",
+    title: "Guandan: the partnership card game, free in your browser",
     description:
-      "Play Guandan (掼蛋) with friends in private rooms or practice against five levels of AI, including a neural network that taught itself the game.",
+      "Play Guandan (掼蛋) in your browser against five levels of AI, including a neural network that taught itself the game, or host private rooms for your friends.",
   },
   switchLanguage: { label: "中文", lang: "zh-Hans", href: "/zh" },
   header: {
@@ -59,14 +61,14 @@ export const en = {
     trigger: "Play now",
     label: "Ways to play",
     practice: { label: "Practice against the AI", detail: "Five levels, from Beginner to Expert" },
-    room: { label: "Start a private room", detail: "Share a code, and AI fills any empty seat" },
+    room: { label: "Host private rooms", detail: "Run your own free server, then share a code" },
     source: { label: "Read the source", detail: "Rules, AI and server on GitHub" },
   },
   rules: {
     trigger: "How to play",
     title: "How to play",
     close: "Close how to play",
-    intro: "The whole game on one page. You’ll pick up the rest by playing.",
+    intro: "Here’s the whole game on one page, and you’ll pick up the rest by playing.",
     shortcutBefore: "Press",
     shortcutAfter: "anywhere to open this again.",
     items: [
@@ -88,7 +90,7 @@ export const en = {
       },
       {
         title: "Tribute",
-        body: "The losers of a hand give their highest card to the winners, who hand back a card of 10 or lower. Holding both Big Jokers lets the losing side skip tribute.",
+        body: "The losers of a hand give their highest card that isn’t wild to the winners, who hand back a card of 10 or lower. Holding both Big Jokers lets the losing side skip tribute.",
       },
     ],
     practice: "Play a practice game",
@@ -106,15 +108,15 @@ export const en = {
     captions: [
       {
         title: "The partnership card game, dealt in your browser",
-        body: "Team up with friends in a private room, or practice against five levels of AI whenever you have ten minutes. Tap the deck to shuffle it, or scroll to deal.",
+        body: "Practice against five levels of AI whenever you have ten minutes. Tap the deck to shuffle it, or scroll to deal.",
       },
       {
         title: "掼蛋 reads, literally, as “throw eggs”",
-        body: "It started in Jiangsu and is now played all over China, at kitchen tables, in parks and on every phone.",
+        body: "It started in Jiangsu and has spread across much of China, where you’ll find people playing it in parks and on their phones.",
       },
       {
         title: "Two decks, 108 cards, 27 in your hand",
-        body: "That’s a big hand. Half the game is learning to see the shapes hiding in it: runs, triples, bombs.",
+        body: "That’s a big hand, and half the game is learning to see the shapes hiding in it.",
       },
       {
         title: "Two teams, and your partner sits across from you",
@@ -122,7 +124,7 @@ export const en = {
       },
       {
         title: "Your seat is ready",
-        body: "Practice runs entirely in your browser, saves your progress and keeps your stats.",
+        body: "Practice runs entirely in your browser and picks up where you left off.",
       },
     ],
     seats: { you: "You", partner: "Partner", opponent: "Opponent" },
@@ -132,9 +134,9 @@ export const en = {
   },
   hero: {
     fanLabel: "A fanned hand of nine cards with the two of hearts glowing as the wild card",
-    body: "Guandan is the four-player partnership card game from Jiangsu, and now it’s in your browser. Team up with friends in a private room, or practice against five levels of AI whenever you have a spare ten minutes.",
+    body: "Guandan is the four-player partnership card game from Jiangsu, and now it’s in your browser. Practice against five levels of AI whenever you have a spare ten minutes.",
     tryHere: "Try a hand right here",
-    footnote: "Free and open source. Plays in English or 简体中文.",
+    footnote: "It’s free and open source, and plays in English or 简体中文.",
   },
   puzzle: {
     title: "Try a hand before you deal one",
@@ -245,8 +247,8 @@ export const en = {
     move: (fromRank: string, toRank: string) => `From ${fromRank} to ${toRank}`,
     tribute: (bothPay: boolean, first: SeatId, last: SeatId) =>
       bothPay
-        ? "Tribute next hand: both losers hand over their highest card, and each gets back a card of 10 or lower."
-        : `Tribute next hand: ${SEAT_POSSESSIVES[last]} highest card goes to ${SEAT_OBJECTS[first]}, and a card of 10 or lower comes back.`,
+        ? "Tribute next hand: both losers hand over their highest card that isn’t wild, and each gets back a card of 10 or lower."
+        : `Tribute next hand: ${SEAT_POSSESSIVES[last]} highest card that isn’t wild goes to ${SEAT_OBJECTS[first]}, and a card of 10 or lower comes back.`,
     skipTribute: "Holding both Big Jokers lets the losing side skip tribute.",
     reset: "Start over",
     tableLabel: "The four seats, in finishing order",
@@ -276,7 +278,7 @@ export const en = {
     against: (row: string, column: string) => `${row} against ${column}`,
     detailBefore: (name: string) => `of 1,000 hands won by ${name}, climbing `,
     detailAfter: " more levels per hand on average.",
-    opponentsTitle: "Pick who sits across from you",
+    opponentsTitle: "Pick a level for the other three seats",
   },
   neural: {
     title: "A network that taught itself Guandan",
@@ -302,7 +304,7 @@ export const en = {
   together: {
     title: "Get your regular table back together",
     intro:
-      "Open a private room, send the code to three friends, and play from wherever everyone is. Short a player or two? The host can drop an AI into any open seat, at any level.",
+      "Host your own copy of the game on a free Cloudflare account, and you can open a private room, send the code to three friends and play from wherever everyone is. Short a player or two? The host can drop a Beginner, Medium, Hard or Expert AI into any open seat.",
     seats: { partner: "partner", left: "left", right: "right" } as Record<string, string>,
     addAi: (seat: string) => `Add AI to ${seat} seat`,
     changeLevel: (level: string, seat: string) => `${level} AI in the ${seat} seat. Change level`,
@@ -338,7 +340,7 @@ export const en = {
     languageNote: "One of you can play in Chinese while your partner plays in English, at the same table.",
     detailsTitle: "Small things that make it feel like your table",
     details:
-      "Hints when you’re stuck, keyboard shortcuts when you’re quick, three table themes, sound cues and a dealing animation. In practice you can set the AI’s pace and, if you like, take back your last move. It all respects your reduced-motion setting.",
+      "There are hints for when you’re stuck and keyboard shortcuts if you like to play fast, along with table themes, sound cues and a dealing animation. In practice you can set the AI’s pace and, if you like, take back your last move. It all respects your reduced-motion setting.",
     shotAlt:
       "A hand in progress: a four-card bomb with a wild two of hearts on the table, tribute tags beside each seat and a full hand of 21 cards in one row",
     shotCaption: "The real table, mid-hand. Everything fits on one laptop screen, and it works on phones too.",
@@ -352,7 +354,7 @@ export const en = {
       },
       {
         question: "Do I need an account?",
-        answer: "No. Practice saves to your browser, and a private room only needs the 8-character code your host shares.",
+        answer: "No. Practice saves to your browser, and on a hosted server a private room only needs the 8-character code your host shares.",
       },
       {
         question: "Does it work on my phone?",
@@ -378,7 +380,7 @@ export const en = {
   },
   final: {
     title: "Deal yourself in. The AI is always up for another hand.",
-    body: "Practice runs entirely in your browser, saves your progress and keeps your stats. There’s a nine-lesson tutorial inside if you want to learn properly first.",
+    body: "There’s a nine-lesson tutorial inside if you’d like to learn properly first, and your progress and stats stay in your browser.",
     play: "Play against the AI",
     server: "Run your own server",
     credit: "Project Guandan by Linden Wang, 2026. MIT licensed.",
