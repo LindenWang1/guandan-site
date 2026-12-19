@@ -110,7 +110,7 @@ function MatchupDetail({ matchup }: { matchup: Matchup }) {
   const { ai } = useCopy();
   const levelName = useLevelName();
   return (
-    <div className="panel flex flex-col gap-6 p-6 sm:p-8" aria-live="polite">
+    <div className="panel flex flex-col gap-6 p-6 sm:p-8">
       <div>
         <p className="text-body text-text-muted">{ai.against(levelName(matchup.stronger), levelName(matchup.weaker))}</p>
         <p className="mt-1 font-display text-title font-semibold">

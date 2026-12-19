@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import type { ComponentPropsWithoutRef, ComponentPropsWithRef, ReactNode } from "react";
 
 type Variant = "primary" | "secondary" | "ghost";
 type Size = "md" | "lg" | "icon";
@@ -26,7 +26,7 @@ export function buttonClasses({ variant = "secondary", size = "md", className = 
   return `${BASE} ${VARIANTS[variant]} ${SIZES[size]} ${className}`;
 }
 
-type ButtonProps = StyleProps & ComponentPropsWithoutRef<"button"> & { children: ReactNode };
+type ButtonProps = StyleProps & ComponentPropsWithRef<"button"> & { children: ReactNode };
 
 export function Button({ variant, size, className, type = "button", ...rest }: ButtonProps) {
   return <button type={type} className={buttonClasses({ variant, size, className })} {...rest} />;

@@ -2,7 +2,7 @@
 
 import { ArrowCounterClockwiseIcon, ArrowRightIcon, CheckCircleIcon, LightbulbIcon } from "@phosphor-icons/react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Copy } from "@/i18n/en";
 import { useCopy } from "@/i18n/LocaleProvider";
 import type { Card } from "@/lib/cards";
@@ -27,7 +27,7 @@ function judge(selected: Card[], table: Card[], copy: Copy["puzzle"]): Verdict {
 
 function handCardRing(selected: boolean, hinted: boolean) {
   if (selected) return "ring-2 ring-accent ring-offset-2 ring-offset-felt";
-  return hinted ? "outline-2 outline-offset-4 outline-dashed outline-text" : "";
+  return hinted ? "ring-2 ring-text ring-offset-4 ring-offset-felt" : "";
 }
 
 /** Where a card sits in a held hand: fanned on a shallow arc around the middle. */
@@ -93,6 +93,9 @@ function TableCards({ cards, owner }: { cards: Card[]; owner: string }) {
 
 function Lesson({ text, isLast, onNext }: { text: string; isLast: boolean; onNext: () => void }) {
   const { puzzle } = useCopy();
+  const nextRef = useRef<HTMLButtonElement>(null);
+  // The controls that held focus are gone once the hand is played, so focus moves here instead of the page top.
+  useEffect(() => nextRef.current?.focus({ preventScroll: true }), []);
   return (
     <motion.div
       initial={{ opacity: 0, y: 12, filter: "blur(4px)" }}
@@ -105,7 +108,7 @@ function Lesson({ text, isLast, onNext }: { text: string; isLast: boolean; onNex
         <CheckCircleIcon size={22} weight="fill" className="mt-0.5 shrink-0 text-accent-text" aria-hidden="true" />
         {text}
       </p>
-      <Button variant="primary" onClick={onNext} className="self-start sm:self-auto">
+      <Button ref={nextRef} variant="primary" onClick={onNext} className="self-start sm:self-auto">
         {isLast ? puzzle.again : puzzle.next}
         <ArrowRightIcon size={16} weight="bold" aria-hidden="true" />
       </Button>
@@ -145,9 +148,11 @@ export function TrickPuzzle() {
   const isLast = index === PUZZLES.length - 1;
   const hand = state.solved ? puzzle.hand.filter((card) => !state.selectedIds.includes(card.id)) : puzzle.hand;
 
+  const progressRef = useRef<HTMLParagraphElement>(null);
   const next = () => {
     state.reset();
     setIndex((current) => (current + 1) % PUZZLES.length);
+    progressRef.current?.focus({ preventScroll: true });
   };
 
   return (
@@ -160,7 +165,9 @@ export function TrickPuzzle() {
         <div className="felt relative overflow-hidden rounded-panel px-4 py-8 sm:px-10 sm:py-10">
           <div className="felt-weave absolute inset-0" aria-hidden="true" />
           <div className="relative flex items-center justify-between gap-4">
-            <p className="text-small text-text-muted tabular-nums">{text.progress(index + 1, PUZZLES.length)}</p>
+            <p ref={progressRef} tabIndex={-1} className="text-small text-text-muted tabular-nums focus:outline-none">
+              {text.progress(index + 1, PUZZLES.length)}
+            </p>
             <ol className="flex gap-1.5" aria-hidden="true">
               {PUZZLES.map((item, position) => (
                 <li
