@@ -125,6 +125,7 @@ export const zh: Copy = {
     ],
     seats: { you: "你", partner: "搭档", opponent: "对手" },
     keepScrolling: "继续往下滚动",
+    skipIntro: "跳过开场，直接试一手",
     tryFirst: "或者先在这里试一手",
     cta: "和 AI 打一局",
   },

@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import { useCopy } from "@/i18n/LocaleProvider";
 import { MODEL_REPO_URL } from "@/lib/ladder";
 import { Section } from "../ui/Section";
+import { TextLink } from "../ui/TextLink";
 import { useSettledReducedMotion } from "../useSettledReducedMotion";
 
 const LAYERS = [
@@ -53,7 +54,7 @@ function NetworkDiagram() {
   const reduceMotion = useSettledReducedMotion();
   return (
     <figure className="panel overflow-hidden p-4 sm:p-8">
-      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT + 40}`} className="w-full" role="img" aria-labelledby="network-title">
+      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="w-full" role="img" aria-labelledby="network-title">
         <title id="network-title">{neural.diagramTitle}</title>
         <g stroke="var(--color-wire)" strokeWidth="1" opacity="0.55">
           {EDGES.map((edge) => (
@@ -94,19 +95,20 @@ function NetworkDiagram() {
                 />
               );
             })}
-            <text
-              x={layerX(layerIndex)}
-              y={HEIGHT + 28}
-              textAnchor="middle"
-              fontSize="10"
-              fill="var(--color-text-faint)"
-              style={{ fontFamily: "var(--font-sans)" }}
-            >
-              {layerLabel(layerIndex, neural.inputs, neural.output)}
-            </text>
           </g>
         ))}
       </svg>
+      <div aria-hidden="true" className="relative mt-2 h-5">
+        {LAYERS.map((layer, layerIndex) => (
+          <span
+            key={layer.size}
+            className="absolute top-0 -translate-x-1/2 text-caption whitespace-nowrap text-text-faint"
+            style={{ left: `${(layerX(layerIndex) / WIDTH) * 100}%` }}
+          >
+            {layerLabel(layerIndex, neural.inputs, neural.output)}
+          </span>
+        ))}
+      </div>
     </figure>
   );
 }
@@ -163,12 +165,9 @@ export function NeuralNet() {
         <div>
           <p className="text-body text-text-muted">{neural.body}</p>
           <TrainingTime />
-          <a
-            href={MODEL_REPO_URL}
-            className="mt-6 inline-block text-small text-text underline decoration-line underline-offset-4 transition-[text-decoration-color] duration-150 hover:decoration-text"
-          >
+          <TextLink href={MODEL_REPO_URL} className="mt-6 inline-block">
             {neural.link}
-          </a>
+          </TextLink>
         </div>
       </div>
     </Section>

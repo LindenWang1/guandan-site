@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { createElement } from "react";
 import type { Copy } from "@/i18n/en";
 
 export const viewport: Viewport = {
@@ -31,4 +32,11 @@ export function metadataFor(copy: Copy, path: string): Metadata {
     },
     twitter: { card: "summary_large_image", title: copy.meta.title, description: copy.meta.description },
   };
+}
+
+/** Without JavaScript the scroll reveals never run, so the content they hold is shown as it is. */
+export function NoScriptReveal() {
+  return createElement("noscript", {
+    dangerouslySetInnerHTML: { __html: "<style>[data-reveal]{opacity:1!important;transform:none!important;filter:none!important}</style>" },
+  });
 }

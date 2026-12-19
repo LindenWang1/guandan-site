@@ -13,6 +13,7 @@ export function Reveal({ children, delay = 0, className, soft = false }: RevealP
   const variants = soft ? RISE_SOFT : RISE;
   return (
     <motion.div
+      data-reveal=""
       className={className}
       variants={variants}
       initial="hidden"

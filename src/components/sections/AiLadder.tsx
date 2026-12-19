@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useCopy } from "@/i18n/LocaleProvider";
 import { AI_LEVELS, type AiLevel, type Matchup, MATCHUPS } from "@/lib/ladder";
 import { Section } from "../ui/Section";
+import { PhraseText } from "../PhraseText";
 import { RollingNumber } from "../RollingNumber";
 
 const ROWS = AI_LEVELS.slice(0, 4);
@@ -56,7 +57,7 @@ function Heatmap({ selected, onSelect }: { selected: Matchup; onSelect: (matchup
         <span />
         {COLUMNS.map((column) => (
           <span key={column} className="pb-2 text-center text-caption text-text-faint">
-            {ai.versus(levelName(column))}
+            <PhraseText text={ai.versus(levelName(column))} byWord />
           </span>
         ))}
         {ROWS.map((row) => (

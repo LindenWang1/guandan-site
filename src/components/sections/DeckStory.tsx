@@ -27,6 +27,8 @@ import { Magnetic } from "../Magnetic";
 import { PlayingCard } from "../PlayingCard";
 import { Seal } from "../Seal";
 import { LinkButton } from "../ui/Button";
+import { TextLink } from "../ui/TextLink";
+import { PhraseText } from "../PhraseText";
 
 const LEVEL = 2;
 const STAGE_WIDTH = 1000;
@@ -230,7 +232,8 @@ function Stage({ progress, scale, canShuffle }: { progress: MotionValue<number>;
 }
 
 function CaptionPanel({ stage }: { stage: number }) {
-  const caption = useCopy().story.captions[stage];
+  const { story, locale } = useCopy();
+  const caption = story.captions[stage];
   return (
     <div className="absolute inset-x-0 bottom-0 flex h-[32%] items-start justify-center px-5 sm:h-[28%]">
       <AnimatePresence mode="wait" initial={false}>
@@ -243,7 +246,7 @@ function CaptionPanel({ stage }: { stage: number }) {
           className="flex max-w-2xl flex-col items-center text-center"
         >
           <p className="font-display text-heading font-semibold text-text">
-            <HanText text={caption.title} />
+            {locale === "zh" ? <PhraseText text={caption.title} /> : <HanText text={caption.title} />}
           </p>
           <p className="prose-measure mt-3 text-body text-text-muted sm:text-lead">{caption.body}</p>
           <CaptionActions stage={stage} />
@@ -257,20 +260,20 @@ function CaptionActions({ stage }: { stage: number }) {
   const { story } = useCopy();
   if (stage === 0) {
     return (
-      <span className="mt-6 flex items-center gap-2 text-small text-text-faint">
-        <ArrowDownIcon size={16} className="motion-safe:animate-bounce" aria-hidden="true" />
-        {story.keepScrolling}
+      <span className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+        <span className="flex items-center gap-2 text-small text-text-faint">
+          <ArrowDownIcon size={16} className="motion-safe:animate-bounce" aria-hidden="true" />
+          {story.keepScrolling}
+        </span>
+        <TextLink href="#try">{story.skipIntro}</TextLink>
       </span>
     );
   }
   if (stage !== story.captions.length - 1) return null;
   return (
-    <a
-      href="#try"
-      className="mt-5 rounded-control text-small text-text underline decoration-line underline-offset-4 transition-[text-decoration-color] duration-150 hover:decoration-text"
-    >
+    <TextLink href="#try" className="mt-5">
       {story.tryFirst}
-    </a>
+    </TextLink>
   );
 }
 

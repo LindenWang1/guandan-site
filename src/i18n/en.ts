@@ -129,6 +129,7 @@ export const en = {
     ],
     seats: { you: "You", partner: "Partner", opponent: "Opponent" },
     keepScrolling: "Keep scrolling",
+    skipIntro: "Skip to the first hand",
     tryFirst: "Or try a hand right here first",
     cta: "Play against the AI",
   },

@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useCopy } from "@/i18n/LocaleProvider";
 import type { AiLevel } from "@/lib/ladder";
 import { Section } from "../ui/Section";
+import { TEXT_LINK_CLASSES } from "../ui/TextLink";
 
 const SEAT_LEVELS: AiLevel[] = ["beginner", "medium", "hard", "expert"];
 const ROOM_CODE = "K7QM2XRP";
@@ -52,7 +53,7 @@ function FilledSeat({ seat, level, onChange, onRemove }: { seat: Seat; level: Ai
       <button
         type="button"
         onClick={onChange}
-        className="rounded-control px-2 py-1 text-small font-medium text-text underline decoration-line underline-offset-4 hover:decoration-text"
+        className={`${TEXT_LINK_CLASSES} px-2 py-1 font-medium`}
         aria-label={together.changeLevel(levelName, seatName)}
       >
         {levelName}

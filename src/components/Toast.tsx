@@ -15,35 +15,49 @@ const ToastContext = createContext<ShowToast>(() => {});
 export const useToast = () => useContext(ToastContext);
 
 const HIDE_AFTER_MS = 5000;
+const HIDE_ACTION_AFTER_MS = 12000;
 
-function useAutoHide(toast: ToastMessage | null, hide: () => void) {
+/** Hides the toast after a while, counting as a dismissal. The clock stops while someone is hovering or focused on it. */
+function useAutoHide(toast: ToastMessage | null, paused: boolean, hide: () => void) {
   useEffect(() => {
-    if (!toast || toast.action) return;
-    const timer = window.setTimeout(hide, HIDE_AFTER_MS);
+    if (!toast || paused) return;
+    const timer = window.setTimeout(
+      () => {
+        toast.onDismiss?.();
+        hide();
+      },
+      toast.action ? HIDE_ACTION_AFTER_MS : HIDE_AFTER_MS,
+    );
     return () => window.clearTimeout(timer);
-  }, [toast, hide]);
+  }, [toast, paused, hide]);
 }
 
-/** One message at a time, announced politely. Messages with an action stay until someone answers. */
+/** One message at a time, announced politely. Messages with an action stay a little longer. */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<ToastMessage | null>(null);
+  const [paused, setPaused] = useState(false);
   const show = useCallback<ShowToast>((message) => setToast({ ...message, id: Date.now() }), []);
-  const hide = useCallback(() => setToast(null), []);
-  useAutoHide(toast, hide);
+  const hide = useCallback(() => {
+    setToast(null);
+    setPaused(false);
+  }, []);
+  useAutoHide(toast, paused, hide);
 
   return (
     <ToastContext.Provider value={show}>
       {children}
       <div role="status" className="pointer-events-none fixed inset-x-0 bottom-5 z-[90] flex justify-center px-4">
         <AnimatePresence mode="popLayout">
-          {toast && <ToastCard key={toast.id} toast={toast} onClose={hide} />}
+          {toast && <ToastCard key={toast.id} toast={toast} onClose={hide} onPause={setPaused} />}
         </AnimatePresence>
       </div>
     </ToastContext.Provider>
   );
 }
 
-function ToastCard({ toast, onClose }: { toast: ToastMessage; onClose: () => void }) {
+type ToastCardProps = { toast: ToastMessage; onClose: () => void; onPause: (paused: boolean) => void };
+
+function ToastCard({ toast, onClose, onPause }: ToastCardProps) {
   const copy = useCopy();
   const dismiss = () => {
     toast.onDismiss?.();
@@ -58,6 +72,10 @@ function ToastCard({ toast, onClose }: { toast: ToastMessage; onClose: () => voi
       initial={{ opacity: 0, y: 12, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1, transition: { type: "spring", duration: 0.35, bounce: 0 } }}
       exit={{ opacity: 0, y: 8, transition: { duration: 0.15, ease: "easeOut" } }}
+      onPointerEnter={() => onPause(true)}
+      onPointerLeave={() => onPause(false)}
+      onFocus={() => onPause(true)}
+      onBlur={() => onPause(false)}
       className="theme-dark pointer-events-auto flex max-w-md items-center gap-3 rounded-panel bg-surface-raised py-2 pr-2 pl-4 text-small text-text shadow-panel"
     >
       <p lang={toast.lang} className="flex-1">
