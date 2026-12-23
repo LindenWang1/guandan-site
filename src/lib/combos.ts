@@ -112,20 +112,23 @@ function classifyStraightFlush(cards: Card[], parts: Split): Combo | null {
   return { kind: "straightFlush", size: 5, strength: top, ...runBounds(top, 5) };
 }
 
+const isJokerRank = (rank: number) => rank >= 16;
+
 type FullHouseTry = { counts: Map<number, number>; triple: number; pair: number; wildCount: number };
 
 function fullHouseFits({ counts, triple, pair, wildCount }: FullHouseTry) {
   const tripleCount = counts.get(triple) ?? 0;
   const pairCount = counts.get(pair) ?? 0;
   if (triple === pair || tripleCount > 3 || pairCount > 2) return false;
+  if (isJokerRank(pair) && pairCount < 2) return false;
   return 3 - tripleCount + (2 - pairCount) === wildCount;
 }
 
 function fullHouseTriple(parts: Split): number | null {
   const counts = countByRank(parts.naturals);
   const ranks = [...counts.keys()].sort((a, b) => levelPower(b, parts.level) - levelPower(a, parts.level));
-  if (ranks.length > 2 || ranks.some((rank) => rank >= 16)) return null;
-  const candidates = ranks.length === 1 ? [ranks[0], parts.level] : ranks;
+  if (ranks.length > 2) return null;
+  const candidates = (ranks.length === 1 ? [ranks[0], parts.level] : ranks).filter((rank) => !isJokerRank(rank));
   const pairFor = (triple: number) => ranks.find((rank) => rank !== triple) ?? parts.level;
   const triple = candidates.find((candidate) =>
     fullHouseFits({ counts, triple: candidate, pair: pairFor(candidate), wildCount: parts.wildCount }),

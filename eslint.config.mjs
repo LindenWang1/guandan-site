@@ -17,6 +17,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Copied unchanged from the game repo, which lints it: scripts/sync-engine.mjs
+    "src/engine/*.js",
   ]),
 ]);
 
