@@ -7,13 +7,13 @@ import type { Copy } from "@/i18n/en";
 import { useCopy } from "@/i18n/LocaleProvider";
 import type { Card } from "@/lib/cards";
 import { beats, classify } from "@/lib/combos";
+import { fanPose, tossAngle } from "@/lib/fan";
 import { PUZZLE_LEVEL, PUZZLES, type Puzzle } from "@/lib/puzzles";
+import { CARD_MOVE, HandCard } from "../HandCard";
 import { PlayingCard } from "../PlayingCard";
 import { Button } from "../ui/Button";
 import { FeltSurface } from "../ui/FeltSurface";
 import { Section } from "../ui/Section";
-
-const MOVE = { type: "spring", duration: 0.45, bounce: 0 } as const;
 
 type Verdict = { tone: "idle" | "weak" | "ready"; message: string };
 
@@ -26,51 +26,6 @@ function judge(selected: Card[], table: Card[], copy: Copy["puzzle"]): Verdict {
   return { tone: "weak", message: copy.loses(play) };
 }
 
-function handCardRing(selected: boolean, hinted: boolean) {
-  if (selected) return "ring-2 ring-accent ring-offset-2 ring-offset-felt";
-  return hinted ? "ring-2 ring-text ring-offset-4 ring-offset-felt" : "";
-}
-
-/** Where a card sits in a held hand: fanned on a shallow arc around the middle. */
-function fanPose(index: number, count: number) {
-  const fromMiddle = index - (count - 1) / 2;
-  return { rotate: fromMiddle * 2.6, y: fromMiddle * fromMiddle * 1.4 };
-}
-
-/** Played cards land a little askew, the way they do when tossed onto felt. */
-const tossAngle = (index: number, count: number) => (index - (count - 1) / 2) * 5 + ((index * 7) % 5) - 2;
-
-function HandCard({
-  card,
-  selected,
-  hinted,
-  onToggle,
-  pose,
-}: {
-  card: Card;
-  selected: boolean;
-  hinted: boolean;
-  onToggle: () => void;
-  pose: { rotate: number; y: number };
-}) {
-  const { cards } = useCopy();
-  return (
-    <motion.button
-      layoutId={card.id}
-      type="button"
-      aria-pressed={selected}
-      aria-label={cards.name(card, PUZZLE_LEVEL)}
-      onClick={onToggle}
-      animate={{ y: selected ? pose.y - 22 : pose.y, rotate: selected ? pose.rotate * 0.4 : pose.rotate }}
-      whileHover={selected ? undefined : { y: pose.y - 8 }}
-      transition={MOVE}
-      className={`relative -ml-8 rounded-card first:ml-0 sm:-ml-3 [-webkit-tap-highlight-color:transparent] ${handCardRing(selected, hinted)}`}
-    >
-      <PlayingCard card={card} level={PUZZLE_LEVEL} />
-    </motion.button>
-  );
-}
-
 function TableCards({ cards, owner }: { cards: Card[]; owner: string }) {
   return (
     <div className="flex flex-col items-center gap-3">
@@ -80,7 +35,7 @@ function TableCards({ cards, owner }: { cards: Card[]; owner: string }) {
           <motion.div
             key={card.id}
             layoutId={card.id}
-            transition={MOVE}
+            transition={CARD_MOVE}
             animate={{ rotate: tossAngle(index, cards.length) }}
             className="-ml-4 first:ml-0 drop-shadow-[0_10px_12px_oklch(0_0_0/0.35)]"
           >
@@ -194,6 +149,7 @@ export function TrickPuzzle() {
                       key={card.id}
                       pose={fanPose(position, hand.length)}
                       card={card}
+                      level={PUZZLE_LEVEL}
                       selected={!state.solved && state.selectedIds.includes(card.id)}
                       hinted={state.hinted && !state.solved && puzzle.solution.includes(card.id)}
                       onToggle={() => !state.solved && state.toggle(card.id)}
@@ -221,7 +177,7 @@ export function TrickPuzzle() {
                 <p aria-hidden="true" className={`text-body ${TONE_CLASSES[verdict.tone]}`}>
                   {verdict.message}
                 </p>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <Button variant="ghost" onClick={state.reset} disabled={state.selected.length === 0 && !state.hinted}>
                     <ArrowCounterClockwiseIcon size={16} aria-hidden="true" />
                     {text.clear}

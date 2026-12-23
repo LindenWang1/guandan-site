@@ -30,6 +30,9 @@ const COMBO_NAMES: Record<Combo["kind"], (combo: Combo) => string> = {
   jokerBomb: () => "天王炸",
 };
 
+const PLAYER_NAMES: Record<SeatId, string> = { you: "你", right: "River", partner: "Jade", left: "Lotus" };
+const signedLevels = (levels: number) => `${levels < 0 ? "−" : "+"}${Math.abs(levels).toFixed(2)}`;
+
 const SEAT_NAMES: Record<SeatId, string> = { you: "你", right: "下家", partner: "搭档", left: "上家" };
 
 export const zh: Copy = {
@@ -44,9 +47,10 @@ export const zh: Copy = {
     brand: "掼蛋",
     sectionsLabel: "栏目",
     nav: [
-      { href: "#try", label: "试玩一手" },
+      { href: "#try", label: "残局题" },
       { href: "#combinations", label: "牌型" },
       { href: "#ai", label: "AI 对手" },
+      { href: "#hand", label: "打一局" },
       { href: "#together", label: "约人开局" },
     ],
     source: "GitHub 上的源代码",
@@ -97,6 +101,7 @@ export const zh: Copy = {
     wild: "配",
     wildShort: "配",
     joker: "王",
+    combo: (combo: Combo) => COMBO_NAMES[combo.kind](combo),
   },
   story: {
     heading: "掼蛋，两人搭档的纸牌游戏",
@@ -208,6 +213,7 @@ export const zh: Copy = {
       2: "头游的搭档是三游。",
       1: "头游的搭档是末游，所以只升一级。",
     } as Record<number, string>,
+    guide: { 3: "头游的搭档是二游", 2: "头游的搭档是三游", 1: "头游的搭档是末游" } as Record<number, string>,
     move: (fromRank: string, toRank: string) => `从 ${fromRank} 升到 ${toRank}`,
     tribute: (bothPay: boolean, first: SeatId, last: SeatId) =>
       bothPay
@@ -238,15 +244,59 @@ export const zh: Copy = {
     against: (row: string, column: string) => `${row}对${column}`,
     detailBefore: (name: string) => `是${name}在 1,000 局中的胜率，平均每局多升 `,
     detailAfter: " 级。",
-    opponentsTitle: "为另外三个座位选一个难度",
+    opponentsTitle: "选个难度，坐下来打",
+    playAgainst: (name: string) => `和${name}级打一局`,
+  },
+  hand: {
+    title: "接手一局真牌",
+    intro: "这副牌由四个专家级 AI 发牌并打完开局。你从中途坐下，手里大约还剩十张牌，另外三家由游戏里的 AI 来打。",
+    levelLabel: "AI 难度",
+    players: PLAYER_NAMES,
+    partner: "你的搭档",
+    opponent: "对手",
+    cardsLeft: (count: number) => `${count} 张`,
+    seatLabel: (seat: SeatId, count: number) => `${PLAYER_NAMES[seat]}，还剩 ${count} 张牌`,
+    pass: "不出",
+    hint: "提示",
+    play: "出牌",
+    yourHand: "你的手牌",
+    yourLead: "桌面空了，由你领出，什么牌型都可以。",
+    answer: (seat: SeatId, combo: Combo) => `${PLAYER_NAMES[seat]} 出了“${COMBO_NAMES[combo.kind](combo)}”。压过它，或者不出。`,
+    partnerLeads: "这一轮是搭档 Jade 最大，通常可以不出，让搭档继续领牌。",
+    cannotBeat: "你手里没有能压过它的牌，这一轮不出吧。",
+    notAPlay: "这几张牌暂时还不能出。",
+    ready: (combo: Combo) => `${COMBO_NAMES[combo.kind](combo)}，可以出牌。`,
+    expertPasses: "换作专家级，这里会选择不出。",
+    thinking: (seat: SeatId) => `${PLAYER_NAMES[seat]} 正在考虑。`,
+    youAreOut: "你的牌出完了，接下来看搭档 Jade 的。",
+    networkAgrees: "神经网络也会这样打。",
+    networkDiffers: (favorite: Combo | null) =>
+      favorite ? `换作神经网络，会出“${COMBO_NAMES[favorite.kind](favorite)}”。` : "换作神经网络，会选择不出。",
+    agreement: (matched: number, asked: number) => `${asked} 次出牌里，你和神经网络有 ${matched} 次想到了一起。`,
+    next: "再来一局",
+    fullGame: "去打完整的牌局",
   },
   neural: {
     title: "一个自学掼蛋的神经网络",
     intro:
-      "神经网络一开始只知道规则。它给每一手合法出牌打分（包括不出），通过一遍又一遍和自己对打，学会该相信哪些分数。它看到的和你完全一样：自己的手牌、每家剩余张数和已经打出的牌。",
-    diagramTitle: "一个由 517、256、128 和 64 个单元组成的网络，最后为每一手合法出牌给出一个分数",
-    inputs: "517 个输入",
-    output: "出牌评分",
+      "神经网络一开始只知道规则。它给每一手合法出牌打分（包括不出），通过一遍又一遍和自己对打，学会该相信哪些分数。它现在就在这个页面上运行，看的正是你刚才打的那一局。",
+    diagramLabel: (move: string, levels: number) => `网络的 966 个单元在为“${move}”打分时逐层亮起，最后得到 ${signedLevels(levels)} 级`,
+    movesTitle: "它怎么看你的牌",
+    movesNote: "这是你在上面那桌最近一次轮到出牌时的局面。分数是网络预计你们队这一局能升多少级，负数表示它预计会输。",
+    yourHand: "你的手牌",
+    toBeat: "要压过",
+    pass: "不出",
+    pick: "它的选择",
+    score: signedLevels,
+    levels: "级",
+    onlyPass: "这一轮是你的搭档最大，网络总会让搭档继续领牌。",
+    nothingBeats: "你手里没有能压过这一轮的牌，所以只有“不出”可以打分。",
+    onlyFinish: "这一手能把牌出完，网络会直接打出，不再比较别的选择。",
+    moreMoves: (count: number) => `显示全部 ${count} 种出法`,
+    legend: "点越亮，说明越活跃。金线会增强下一个点，红线会减弱它。",
+    loading: "正在唤醒网络",
+    failed: "网络没有加载成功。",
+    reload: "刷新页面",
     trainingTitle: "训练时间",
     runs: [
       { name: "这个网络", detail: "在几个 CPU 核心上训练约 8 小时" },
@@ -317,7 +367,7 @@ export const zh: Copy = {
       },
       {
         question: "我从没玩过，该从哪里开始？",
-        answer: "先试试本页上方的四手牌，再打开游戏里的九节课教程。之后和入门级 AI 打几局，剩下的自然就明白了。",
+        answer: "先试试本页上方的四手牌，再往下和入门级 AI 打一局。之后打开游戏里的九节课教程，剩下的自然就明白了。",
       },
       {
         question: "可以用中文玩吗？",

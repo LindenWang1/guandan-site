@@ -19,8 +19,10 @@ import { Faq } from "./sections/Faq";
 import { FinalCall, SiteFooter } from "./sections/FinalCall";
 import { Hero } from "./sections/Hero";
 import { NeuralNet } from "./sections/NeuralNet";
+import { PlayHand } from "./sections/PlayHand";
 import { PlayTogether } from "./sections/PlayTogether";
 import { TrickPuzzle } from "./sections/TrickPuzzle";
+import { TableProvider } from "./table/TableProvider";
 import { useHashLanding } from "./useHashLanding";
 import { useSettledReducedMotion } from "./useSettledReducedMotion";
 
@@ -42,8 +44,11 @@ export function HomePage({ locale }: { locale: Locale }) {
                   <Combinations />
                 </PaperSheet>
                 <Climb />
-                <AiLadder />
-                <NeuralNet />
+                <TableProvider>
+                  <AiLadder />
+                  <PlayHand />
+                  <NeuralNet />
+                </TableProvider>
                 <PaperSheet>
                   <PlayTogether />
                 </PaperSheet>

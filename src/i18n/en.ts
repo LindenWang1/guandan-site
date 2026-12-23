@@ -30,6 +30,17 @@ const COMBO_NAMES: Record<Combo["kind"], (combo: Combo) => string> = {
   jokerBomb: () => "Four-joker bomb",
 };
 
+/** A combination as it reads mid-sentence: "a pair of 8s", "three Ks", "an 8-card bomb of 5s". */
+function comboPhrase(combo: Combo) {
+  const name = COMBO_NAMES[combo.kind](combo);
+  const phrase = name[0].toLowerCase() + name.slice(1);
+  if (combo.kind === "triple") return phrase;
+  return `${phrase.startsWith("8") ? "an" : "a"} ${phrase}`;
+}
+
+const PLAYER_NAMES: Record<SeatId, string> = { you: "You", right: "River", partner: "Jade", left: "Lotus" };
+const signedLevels = (levels: number) => `${levels < 0 ? "−" : "+"}${Math.abs(levels).toFixed(2)}`;
+
 const SEAT_NAMES: Record<SeatId, string> = { you: "You", right: "Right", partner: "Partner", left: "Left" };
 const SEAT_OBJECTS: Record<SeatId, string> = { you: "you", right: "Right", partner: "your partner", left: "Left" };
 const SEAT_POSSESSIVES: Record<SeatId, string> = { you: "your", right: "Right’s", partner: "your partner’s", left: "Left’s" };
@@ -48,9 +59,10 @@ export const en = {
     brand: "Guandan",
     sectionsLabel: "Sections",
     nav: [
-      { href: "#try", label: "Try a hand" },
+      { href: "#try", label: "Puzzles" },
       { href: "#combinations", label: "Combinations" },
       { href: "#ai", label: "The AI" },
+      { href: "#hand", label: "Play a hand" },
       { href: "#together", label: "Play together" },
     ],
     source: "Source code on GitHub",
@@ -101,6 +113,7 @@ export const en = {
     wild: "Wild",
     wildShort: "W",
     joker: "Joker",
+    combo: (combo: Combo) => COMBO_NAMES[combo.kind](combo),
   },
   story: {
     heading: "Guandan, the partnership card game",
@@ -245,6 +258,7 @@ export const en = {
       2: "The winner’s partner went out third.",
       1: "The winner’s partner went out last, so the win is worth a single level.",
     } as Record<number, string>,
+    guide: { 3: "The winner’s partner is second", 2: "The winner’s partner is third", 1: "The winner’s partner is last" } as Record<number, string>,
     move: (fromRank: string, toRank: string) => `From ${fromRank} to ${toRank}`,
     tribute: (bothPay: boolean, first: SeatId, last: SeatId) =>
       bothPay
@@ -279,15 +293,63 @@ export const en = {
     against: (row: string, column: string) => `${row} against ${column}`,
     detailBefore: (name: string) => `of 1,000 hands won by ${name}, climbing `,
     detailAfter: " more levels per hand on average.",
-    opponentsTitle: "Pick a level for the other three seats",
+    opponentsTitle: "Pick a level and sit down",
+    playAgainst: (name: string) => `Play ${name} below`,
+  },
+  hand: {
+    title: "Take over a real hand",
+    intro:
+      "Four Expert players dealt these cards and played the opening. You step into the front seat with about ten cards left, and the game’s own AI plays the other three.",
+    levelLabel: "AI level",
+    players: PLAYER_NAMES,
+    partner: "Your partner",
+    opponent: "Opponent",
+    cardsLeft: (count: number) => `${count} ${count === 1 ? "card" : "cards"}`,
+    seatLabel: (seat: SeatId, count: number) => `${PLAYER_NAMES[seat]}, ${count} ${count === 1 ? "card" : "cards"} left`,
+    pass: "Pass",
+    hint: "Hint",
+    play: "Play cards",
+    yourHand: "Your hand",
+    yourLead: "The table is clear, so lead any shape you like.",
+    answer: (seat: SeatId, combo: Combo) => `${PLAYER_NAMES[seat]} played ${comboPhrase(combo)}. Beat it, or pass.`,
+    partnerLeads: "Jade is on your team and winning this trick, so passing is often the right call.",
+    cannotBeat: "Nothing in your hand beats that, so pass this one.",
+    notAPlay: "Those cards don’t work here yet.",
+    ready: (combo: Combo) => `${COMBO_NAMES[combo.kind](combo)}, ready to play.`,
+    expertPasses: "Expert would pass here.",
+    thinking: (seat: SeatId) => `${PLAYER_NAMES[seat]} is choosing.`,
+    youAreOut: "You’re out of cards. Jade plays on for the team.",
+    networkAgrees: "The neural network would have made the same move.",
+    networkDiffers: (favorite: Combo | null) =>
+      favorite ? `The neural network would have played ${comboPhrase(favorite)}.` : "The neural network would have passed.",
+    agreement: (matched: number, asked: number) =>
+      `You and the neural network chose the same move ${matched} out of ${asked} ${asked === 1 ? "time" : "times"}.`,
+    next: "Deal another hand",
+    fullGame: "Play the full game",
   },
   neural: {
     title: "A network that taught itself Guandan",
     intro:
-      "Neural started out knowing only the rules. It scores every legal move, passing included, and learned which scores to trust by playing itself over and over. It sees exactly what you see: its own hand, the card counts and what’s already been played.",
-    diagramTitle: "A network with layers of 517, 256, 128 and 64 units that ends in a single score for each legal move",
-    inputs: "517 inputs",
-    output: "Move score",
+      "Neural started out knowing only the rules. It scores every legal move, passing included, and learned which scores to trust by playing itself over and over. It’s running on this page right now, reading the hand you just played.",
+    diagramLabel: (move: string, levels: number) =>
+      `The network’s 966 units lighting up as it scores ${move}, ending at ${signedLevels(levels)} levels`,
+    movesTitle: "What it makes of your cards",
+    movesNote:
+      "This is your latest turn at the table above. Each score is how many levels the network expects your team to gain on the hand, so a minus means it expects to lose.",
+    yourHand: "Your hand",
+    toBeat: "To beat",
+    pass: "Pass",
+    pick: "Its pick",
+    score: signedLevels,
+    levels: "levels",
+    onlyPass: "Your partner is winning this trick, and the network always lets a partner keep the lead.",
+    nothingBeats: "Nothing in your hand beats this trick, so passing is the only move to score.",
+    onlyFinish: "This play empties your hand, so the network takes it without weighing anything else.",
+    moreMoves: (count: number) => `Show all ${count} moves`,
+    legend: "Brighter dots are more active. Gold lines add to the next dot and red lines take away from it.",
+    loading: "Waking up the network",
+    failed: "The network didn’t load.",
+    reload: "Reload the page",
     trainingTitle: "Training time",
     runs: [
       { name: "This network", detail: "about 8 hours on a few CPU cores" },
@@ -365,7 +427,7 @@ export const en = {
       {
         question: "I’ve never played. Where should I start?",
         answer:
-          "Try the four hands near the top of this page, then open the nine-lesson tutorial inside the game. A few games against the Beginner AI after that will make the rest click.",
+          "Try the four hands near the top of this page, then take over the hand further down against the Beginner AI. The nine-lesson tutorial inside the game will make the rest click.",
       },
       {
         question: "Can I play in Chinese?",

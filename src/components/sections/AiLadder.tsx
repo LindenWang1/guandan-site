@@ -1,9 +1,11 @@
 "use client";
 
+import { ArrowDownIcon } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { useState } from "react";
 import { useCopy } from "@/i18n/LocaleProvider";
 import { AI_LEVELS, type AiLevel, type Matchup, MATCHUPS } from "@/lib/ladder";
+import { useTable } from "../table/TableProvider";
 import { Section } from "../ui/Section";
 import { PhraseText } from "../PhraseText";
 import { RollingNumber } from "../RollingNumber";
@@ -132,23 +134,31 @@ function MatchupDetail({ matchup }: { matchup: Matchup }) {
 
 function Opponents() {
   const { ai } = useCopy();
+  const { session, view } = useTable();
   return (
     <div className="mt-20">
       <h3 className="text-heading font-semibold">{ai.opponentsTitle}</h3>
-      <ul className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-5">
-        {AI_LEVELS.slice()
-          .reverse()
-          .map((level, index) => (
-            <li key={level} className="flex flex-col gap-2">
-              <span className="flex items-center gap-2">
-                <span className="numeric flex size-7 items-center justify-center rounded-full bg-surface-raised text-caption text-text-muted">
-                  {index + 1}
-                </span>
-                <span className="font-display text-lead font-semibold">{ai.levels[level].name}</span>
+      <ul className="mt-6 flex flex-col">
+        {AI_LEVELS.map((level) => (
+          <li key={level}>
+            <a
+              href="#hand"
+              onClick={() => session.sitWith(level)}
+              className="group grid items-center gap-x-8 gap-y-1 rounded-control px-4 py-4 transition-colors duration-150 hover:bg-surface-raised sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)_auto] sm:py-5"
+            >
+              <span className="font-display text-heading font-semibold text-text">{ai.levels[level].name}</span>
+              <span className="text-body text-text-muted">{ai.levels[level].summary}</span>
+              <span
+                className={`flex items-center gap-2 text-small transition-colors duration-150 group-hover:text-text ${
+                  view.opponent === level ? "text-accent-text" : "text-text-faint"
+                }`}
+              >
+                {ai.playAgainst(ai.levels[level].name)}
+                <ArrowDownIcon size={16} aria-hidden="true" />
               </span>
-              <p className="text-small text-text-muted">{ai.levels[level].summary}</p>
-            </li>
-          ))}
+            </a>
+          </li>
+        ))}
       </ul>
     </div>
   );
