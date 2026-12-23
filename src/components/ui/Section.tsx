@@ -13,7 +13,7 @@ type SectionProps = {
 export function Section({ id, title, intro, children, className = "" }: SectionProps) {
   const headingId = `${id}-heading`;
   return (
-    <section id={id} aria-labelledby={headingId} className={`relative px-5 py-24 sm:px-8 md:py-36 ${className}`}>
+    <section id={id} aria-labelledby={headingId} className={`relative px-5 py-20 sm:px-8 md:py-28 ${className}`}>
       <div className="mx-auto max-w-6xl">
         <header className="mb-12 grid gap-x-16 md:mb-16 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-end">
           <h2 id={headingId} className="text-title font-semibold text-text">

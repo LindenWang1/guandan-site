@@ -4,13 +4,14 @@ import { useCopy } from "@/i18n/LocaleProvider";
 import { type Card, isJoker, isRed, isWild, rankLabel, suitGlyph } from "@/lib/cards";
 import { useEasterEggs } from "./EasterEggs";
 
-export type CardSize = "sm" | "stack" | "md" | "lg" | "stage";
+export type CardSize = "sm" | "stack" | "md" | "lg" | "stage" | "xl";
 
 const SIZES: Record<CardSize, { box: string; rank: string; pip: string }> = {
   sm: { box: "w-9 h-13 sm:w-12 sm:h-17", rank: "text-small", pip: "text-base sm:text-xl" },
   stack: { box: "w-8 h-12 sm:w-16 sm:h-23", rank: "text-small sm:text-body", pip: "text-base sm:text-3xl" },
   md: { box: "w-16 h-23 sm:w-18 sm:h-26", rank: "text-body", pip: "text-3xl" },
   stage: { box: "w-21 h-30", rank: "text-lead", pip: "text-4xl" },
+  xl: { box: "w-28 h-42 sm:w-40 sm:h-58", rank: "text-heading", pip: "text-6xl sm:text-7xl" },
   lg: { box: "w-24 h-36 sm:w-28 sm:h-40", rank: "text-lead", pip: "text-5xl" },
 };
 
@@ -20,6 +21,9 @@ type PlayingCardProps = {
   size?: CardSize;
   className?: string;
 };
+
+/** Faces with room to spell out the joker's name. */
+const NAMED_SIZES: CardSize[] = ["lg", "stage", "xl"];
 
 function JokerFace({ card, size }: { card: Card; size: CardSize }) {
   const { cards } = useCopy();
@@ -31,7 +35,7 @@ function JokerFace({ card, size }: { card: Card; size: CardSize }) {
       <span className={`absolute inset-0 grid place-items-center font-han font-black ${SIZES[size].pip}`} aria-hidden="true">
         {card.rank === 17 ? "大" : "小"}
       </span>
-      {(size === "lg" || size === "stage") && (
+      {NAMED_SIZES.includes(size) && (
         <span className="absolute right-1.5 bottom-1 text-caption font-medium" aria-hidden="true">
           {cards.joker}
         </span>

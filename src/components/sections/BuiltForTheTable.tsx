@@ -90,10 +90,10 @@ export function BuiltForTheTable() {
       intro={table.intro}
     >
       <HandSorter />
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+      <div className="mt-6 grid items-center gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <LanguageDemo />
-        <div className="panel flex flex-col gap-3 p-5 sm:p-6">
-          <h3 className="text-lead font-semibold">{table.detailsTitle}</h3>
+        <div className="flex flex-col gap-3">
+          <h3 className="text-heading font-semibold">{table.detailsTitle}</h3>
           <p className="text-body text-text-muted">{table.details}</p>
         </div>
       </div>

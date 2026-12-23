@@ -22,10 +22,10 @@ export function SiteHeader() {
       >
         {header.skip}
       </a>
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-5 sm:px-8">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-3 sm:gap-6 sm:px-8">
         <a href="#top" onClick={tapSeal} className="flex shrink-0 items-center gap-2.5 rounded-control font-display text-lead font-semibold">
           <Seal characters="掼" size={30} />
-          {header.brand}
+          <span className="max-[22rem]:sr-only">{header.brand}</span>
         </a>
         <nav aria-label={header.sectionsLabel} className="ml-auto hidden lg:block">
           <ul className="flex items-center gap-1">
@@ -41,7 +41,7 @@ export function SiteHeader() {
             ))}
           </ul>
         </nav>
-        <div className="ml-auto flex items-center gap-2 lg:ml-0">
+        <div className="ml-auto flex items-center gap-1 sm:gap-2 lg:ml-0">
           <LanguageSwitch className="max-md:hidden" />
           <RulesDrawer />
           <LinkButton href={REPO_URL} variant="ghost" size="icon" aria-label={header.source} className="max-lg:hidden">

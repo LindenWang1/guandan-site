@@ -11,6 +11,8 @@ import { FeltSurface } from "../ui/FeltSurface";
 import { Section } from "../ui/Section";
 
 const LEVEL = 2;
+/** Shapes this short get larger cards, so a single still fills the table. */
+const FEW_CARDS = 3;
 
 type ShapeId = keyof Copy["shapes"]["items"];
 
@@ -138,7 +140,7 @@ export function Combinations() {
           aria-labelledby={`tab-${shape.id}`}
           className="flex min-h-80 flex-col justify-between rounded-panel p-6 shadow-panel sm:p-10"
         >
-          <div className="relative flex min-h-44 items-center justify-center">
+          <div className="relative flex min-h-60 items-center justify-center">
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.div key={shape.id} className="flex" exit={{ opacity: 0, transition: { duration: 0.12 } }}>
                 {cards.map((card, index) => (
@@ -150,7 +152,7 @@ export function Combinations() {
                     className="-ml-6 first:ml-0 sm:-ml-4"
                   >
                     <TiltCard>
-                      <PlayingCard card={card} level={LEVEL} size="lg" />
+                      <PlayingCard card={card} level={LEVEL} size={cards.length <= FEW_CARDS ? "xl" : "lg"} />
                     </TiltCard>
                   </motion.div>
                 ))}

@@ -83,25 +83,49 @@ function LevelTrack({ levels }: { levels: number }) {
   );
 }
 
+const LEVELS_TO_WIN = [3, 2, 1] as const;
+
+/** What each finish is worth, with the one you just played picked out. */
+function FinishGuide({ outcome }: { outcome: Outcome | null }) {
+  const { climb } = useCopy();
+  return (
+    <ul className="flex flex-col gap-1">
+      {LEVELS_TO_WIN.map((levels) => {
+        const reached = outcome?.levels === levels;
+        return (
+          <li
+            key={levels}
+            aria-current={reached || undefined}
+            className={`flex items-baseline gap-4 rounded-control px-4 py-2.5 transition-[background-color,color,box-shadow] duration-200 ${
+              reached ? "bg-surface-raised text-text shadow-ring" : "text-text-muted"
+            }`}
+          >
+            <span className={`numeric text-lead font-semibold ${reached ? "text-accent-text" : "text-text"}`}>+{levels}</span>
+            <span className="text-body">{climb.guide[levels]}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 function ResultPanel({ outcome, canReset, onReset }: { outcome: Outcome | null; canReset: boolean; onReset: () => void }) {
   const { climb } = useCopy();
   const levels = outcome?.levels ?? 0;
   return (
     <div className="panel flex flex-col gap-6 p-6 sm:p-8">
-      <div aria-live="polite" className="min-h-28">
+      <div aria-live="polite" className="min-h-14 content-center">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={outcome ? `${outcome.first}-${outcome.levels}-${outcome.last}` : "waiting"} {...FADE}>
             {outcome ? (
-              <>
-                <p className="font-display text-heading font-semibold text-text">{climb.result(outcome.winners === "yours", outcome.levels)}</p>
-                <p className="mt-2 text-body text-text-muted">{climb.reasons[outcome.levels]}</p>
-              </>
+              <p className="font-display text-heading font-semibold text-text">{climb.result(outcome.winners === "yours", outcome.levels)}</p>
             ) : (
               <p className="text-body text-text-muted">{climb.waiting}</p>
             )}
           </motion.div>
         </AnimatePresence>
       </div>
+      <FinishGuide outcome={outcome} />
       <div className="flex flex-col gap-3">
         <p className="text-small text-text-muted">{outcome ? climb.move(RANKS[0], RANKS[levels]) : climb.track}</p>
         <LevelTrack levels={levels} />
@@ -114,7 +138,7 @@ function ResultPanel({ outcome, canReset, onReset }: { outcome: Outcome | null; 
           </motion.div>
         )}
       </div>
-      <Button variant="secondary" onClick={onReset} disabled={!canReset} className="self-start">
+      <Button variant="secondary" onClick={onReset} disabled={!canReset} className="mt-auto self-start">
         <ArrowCounterClockwiseIcon size={16} aria-hidden="true" />
         {climb.reset}
       </Button>
@@ -136,9 +160,9 @@ export function Climb() {
 
   return (
     <Section id="climb" title={climb.title} intro={climb.intro}>
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="rounded-panel-outer bg-surface p-2 shadow-panel">
-          <FeltSurface role="group" aria-label={climb.tableLabel} className="grid aspect-square grid-cols-3 grid-rows-3 gap-2 rounded-panel p-3 sm:aspect-[4/3] sm:gap-3 sm:p-5">
+          <FeltSurface role="group" aria-label={climb.tableLabel} className="grid aspect-square grid-cols-3 grid-rows-3 gap-2 rounded-panel p-3 sm:aspect-[4/3] lg:aspect-auto lg:h-full sm:gap-3 sm:p-5">
             {(Object.keys(SEAT_PLACEMENT) as SeatId[]).map((seat) => (
               <div key={seat} className={`relative ${SEAT_PLACEMENT[seat]}`}>
                 <SeatButton seat={seat} place={placeOf(seat)} onTap={() => tap(seat)} disabled={over || order.includes(seat)} />
