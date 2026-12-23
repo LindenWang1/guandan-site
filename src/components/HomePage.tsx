@@ -1,22 +1,17 @@
 "use client";
 
-import { MotionConfig } from "motion/react";
 import { Suspense } from "react";
-import { type Locale, LocaleProvider } from "@/i18n/LocaleProvider";
-import { CursorTrail } from "./CursorTrail";
-import { EasterEggs } from "./EasterEggs";
-import { LanguageSuggestion } from "./LanguageSuggestion";
+import type { Locale } from "@/i18n/LocaleProvider";
 import { LevelRail } from "./LevelRail";
 import { PaperSheet } from "./PaperSheet";
-import { SiteHeader } from "./SiteHeader";
-import { SmoothScroll } from "./SmoothScroll";
-import { ToastProvider } from "./Toast";
+import { SiteShell } from "./SiteShell";
 import { AiLadder } from "./sections/AiLadder";
 import { Climb } from "./sections/Climb";
 import { Combinations } from "./sections/Combinations";
 import { DeckStory } from "./sections/DeckStory";
+import { EndgameTeaser } from "./sections/EndgameTeaser";
 import { Faq } from "./sections/Faq";
-import { FinalCall, SiteFooter } from "./sections/FinalCall";
+import { FinalCall } from "./sections/FinalCall";
 import { Hero } from "./sections/Hero";
 import { NeuralNet } from "./sections/NeuralNet";
 import { PlayHand } from "./sections/PlayHand";
@@ -32,61 +27,50 @@ export function HomePage({ locale }: { locale: Locale }) {
   const reduceMotion = useSettledReducedMotion();
   useHashLanding();
   return (
-    <LocaleProvider locale={locale}>
-      <ToastProvider>
-        <EasterEggs>
-          <MotionConfig reducedMotion="user">
-            <SmoothScroll enabled={!reduceMotion}>
-              <SiteHeader />
-              <LevelRail />
-              <main id="main">
-                {reduceMotion ? <Hero /> : <DeckStory />}
-                <Suspense>
-                  <TrickPuzzle />
-                </Suspense>
-                <TableProvider>
-                  <Suspense>
-                    <PlayHand />
-                  </Suspense>
-                  <Suspense>
-                    <PaperSheet>
-                      <Combinations />
-                    </PaperSheet>
-                  </Suspense>
-                  <Suspense>
-                    <Climb />
-                  </Suspense>
-                  <Suspense>
-                    <AiLadder />
-                  </Suspense>
-                  <Suspense>
-                    <NeuralNet />
-                  </Suspense>
-                </TableProvider>
-                <Suspense>
-                  <PaperSheet>
-                    <PlayTogether />
-                  </PaperSheet>
-                </Suspense>
-                <Suspense>
-                  <RealTable />
-                </Suspense>
-                <Suspense>
-                  <PaperSheet>
-                    <Faq />
-                  </PaperSheet>
-                </Suspense>
-                <Suspense>
-                  <FinalCall />
-                </Suspense>
-              </main>
-              <SiteFooter />
-              <CursorTrail />
-              <LanguageSuggestion />
-            </SmoothScroll>
-          </MotionConfig>
-        </EasterEggs>
-      </ToastProvider>
-    </LocaleProvider>
+    <SiteShell locale={locale}>
+      <LevelRail />
+      {reduceMotion ? <Hero /> : <DeckStory />}
+      <Suspense>
+        <TrickPuzzle />
+      </Suspense>
+      <TableProvider>
+        <Suspense>
+          <PlayHand />
+        </Suspense>
+        <Suspense>
+          <PaperSheet>
+            <Combinations />
+          </PaperSheet>
+        </Suspense>
+        <Suspense>
+          <Climb />
+        </Suspense>
+        <Suspense>
+          <AiLadder />
+        </Suspense>
+        <Suspense>
+          <NeuralNet />
+        </Suspense>
+      </TableProvider>
+      <Suspense>
+        <EndgameTeaser />
+      </Suspense>
+      <Suspense>
+        <PaperSheet>
+          <PlayTogether />
+        </PaperSheet>
+      </Suspense>
+      <Suspense>
+        <RealTable />
+      </Suspense>
+      <Suspense>
+        <PaperSheet>
+          <Faq />
+        </PaperSheet>
+      </Suspense>
+      <Suspense>
+        <FinalCall />
+      </Suspense>
+    </SiteShell>
   );
 }

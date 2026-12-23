@@ -4,6 +4,8 @@ import { ArrowDownIcon } from "@phosphor-icons/react";
 import {
   animate,
   AnimatePresence,
+  cancelFrame,
+  frame,
   motion,
   type MotionValue,
   useMotionValue,
@@ -13,12 +15,12 @@ import {
   useTransform,
   type ValueAnimationTransition,
 } from "motion/react";
-import { memo, type PointerEvent, useEffect, useRef, useState } from "react";
+import { memo, type PointerEvent, type RefObject, useEffect, useRef, useState } from "react";
 import { HanText } from "@/i18n/HanText";
 import { useCopy } from "@/i18n/LocaleProvider";
 import { hand } from "@/lib/cards";
-import { CARD_COUNT, cardPoses, cardTimes, type Pose, stageAt, TIMELINE } from "@/lib/formations";
-import { PLAY_URL } from "@/lib/ladder";
+import { CARD_COUNT, stageAt } from "@/lib/formations";
+import { cardTransform, showsFront } from "@/lib/storyMotion";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { CardBack } from "../CardBack";
 import { CardScramble } from "../CardScramble";
@@ -41,65 +43,45 @@ const STORY_CARDS = hand(
   "story",
 );
 
-const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
-const EASES = TIMELINE.slice(1).map(() => easeInOut);
-
-function useChannel(progress: MotionValue<number>, times: number[], poses: Pose[], key: keyof Pose) {
-  return useTransform(
-    progress,
-    times,
-    poses.map((p) => p[key]),
-    { ease: EASES },
-  );
-}
-
-/** Which side faces the viewer, worked out from the angle so it never depends on 3D flattening. */
-const showsFront = (rotateY: number) => {
-  const turn = ((rotateY % 360) + 360) % 360;
-  return turn < 90 || turn > 270 ? 1 : 0;
-};
-
-/** How far each card jumps when the resting ribbon is shuffled by hand: every other card up, the rest down. */
-function riffleOffset(index: number) {
-  const side = index % 2 ? 1 : -1;
-  return { x: side * 14, y: side * (52 + (index % 5) * 7), rotate: side * (8 + (index % 3) * 3) };
-}
-
-function useKicked(base: MotionValue<number>, kick: MotionValue<number>, atRest: MotionValue<number>, amount: number) {
-  return useTransform(() => base.get() + kick.get() * atRest.get() * amount);
-}
-
-type StoryCardProps = { index: number; progress: MotionValue<number>; kick: MotionValue<number> };
-
-/** Memoized because the cards move through motion values alone; a new caption never needs to redraw them. */
-const StoryCard = memo(function StoryCard({ index, progress, kick }: StoryCardProps) {
-  const times = cardTimes(index);
-  const poses = cardPoses(index);
-  const atRest = useTransform(progress, [0, 0.04], [1, 0]);
-  const riffle = riffleOffset(index);
-  const rotateY = useChannel(progress, times, poses, "rotateY");
-  const frontOpacity = useTransform(rotateY, showsFront);
-  const backOpacity = useTransform(frontOpacity, (front) => 1 - front);
-  const style = {
-    x: useKicked(useChannel(progress, times, poses, "x"), kick, atRest, riffle.x),
-    y: useKicked(useChannel(progress, times, poses, "y"), kick, atRest, riffle.y),
-    z: useChannel(progress, times, poses, "z"),
-    rotate: useKicked(useChannel(progress, times, poses, "rotate"), kick, atRest, riffle.rotate),
-    rotateY,
-    scale: useChannel(progress, times, poses, "scale"),
-    opacity: useChannel(progress, times, poses, "opacity"),
-  };
+/** Static markup, memoized so a new caption never redraws it. useDeckMotion moves the cards. */
+const StoryCard = memo(function StoryCard({ index }: { index: number }) {
+  const front = showsFront(index, 0);
   return (
-    <motion.div className="absolute top-1/2 left-1/2 -mt-15 -ml-10.5 h-30 w-21" style={style}>
-      <motion.span className="absolute inset-0" style={{ opacity: frontOpacity }}>
+    <div data-story-card="" style={{ transform: cardTransform(index, 0) }} className="absolute top-1/2 left-1/2 -mt-15 -ml-10.5 h-30 w-21">
+      <span className="absolute inset-0" hidden={!front}>
         <PlayingCard card={STORY_CARDS[index]} level={LEVEL} size="stage" />
-      </motion.span>
-      <motion.span className="absolute inset-0 -scale-x-100" style={{ opacity: backOpacity }}>
+      </span>
+      <span className="absolute inset-0 -scale-x-100" hidden={front}>
         <CardBack className="size-full" />
-      </motion.span>
-    </motion.div>
+      </span>
+    </div>
   );
 });
+
+/** Moves the whole deck from one listener, which costs far less at start-up than giving every card its own animation values. */
+function useDeckMotion(deckRef: RefObject<HTMLElement | null>, progress: MotionValue<number>, kick: MotionValue<number>) {
+  useEffect(() => {
+    const cards = [...(deckRef.current?.querySelectorAll<HTMLElement>("[data-story-card]") ?? [])];
+    const place = () => {
+      const at = progress.get();
+      cards.forEach((card, index) => {
+        const [front, back] = card.children as unknown as HTMLElement[];
+        card.style.transform = cardTransform(index, at, kick.get());
+        front.hidden = !showsFront(index, at);
+        back.hidden = !front.hidden;
+      });
+    };
+    const schedule = () => frame.render(place);
+    schedule();
+    const stopProgress = progress.on("change", schedule);
+    const stopKick = kick.on("change", schedule);
+    return () => {
+      stopProgress();
+      stopKick();
+      cancelFrame(place);
+    };
+  }, [deckRef, progress, kick]);
+}
 
 /** Cards trail the scroll slightly so wheel steps blend into one glide. */
 const STORY_SPRING = { stiffness: 140, damping: 28, mass: 0.6, restDelta: 0.0001 };
@@ -212,6 +194,8 @@ function useRiffle(progress: MotionValue<number>) {
 function Stage({ progress, scale, canShuffle }: { progress: MotionValue<number>; scale: number; canShuffle: boolean }) {
   const { tiltX, tiltY, track, reset } = usePointerTilt();
   const { kick, riffle } = useRiffle(progress);
+  const deckRef = useRef<HTMLDivElement>(null);
+  useDeckMotion(deckRef, progress, kick);
   const scrollTilt = useTransform(progress, [0, 0.52, 0.62, 0.75, 0.86, 1], [0, 0, 54, 54, 0, 0]);
   const rotateX = useTransform(() => scrollTilt.get() + tiltX.get());
   const lift = useTransform(progress, [0.52, 0.62, 0.75, 0.86], [0, 40, 40, 0]);
@@ -226,11 +210,11 @@ function Stage({ progress, scale, canShuffle }: { progress: MotionValue<number>;
     >
       <div style={{ width: STAGE_WIDTH, height: STAGE_HEIGHT, transform: `scale(${scale})` }} className="relative shrink-0 [perspective:1800px]">
         <Headline progress={progress} />
-        <motion.div style={{ rotateX, rotateY: tiltY, y: lift }} className="absolute inset-0 [transform-style:preserve-3d]">
+        <motion.div ref={deckRef} style={{ rotateX, rotateY: tiltY, y: lift }} className="absolute inset-0 [transform-style:preserve-3d]">
           <TableLayer progress={progress} />
           <EggSeal progress={progress} />
           {Array.from({ length: CARD_COUNT }, (_, index) => (
-            <StoryCard key={STORY_CARDS[index].id} index={index} progress={progress} kick={kick} />
+            <StoryCard key={STORY_CARDS[index].id} index={index} />
           ))}
         </motion.div>
       </div>
@@ -264,11 +248,11 @@ function CaptionPanel({ stage }: { stage: number }) {
 }
 
 function OpeningActions() {
-  const { story } = useCopy();
+  const { story, playUrl } = useCopy();
   return (
     <>
       <div className="mt-5 flex flex-wrap items-center justify-center gap-2 sm:mt-6 sm:gap-3">
-        <LinkButton href={PLAY_URL} variant="primary" className="sm:min-h-12 sm:px-6 sm:text-body">
+        <LinkButton href={playUrl} variant="primary" className="sm:min-h-12 sm:px-6 sm:text-body">
           {story.cta}
         </LinkButton>
         <LinkButton href="#try" variant="secondary" className="sm:min-h-12 sm:px-6 sm:text-body">
@@ -296,7 +280,7 @@ function CaptionActions({ stage }: { stage: number }) {
 
 /** The real button the final card frame is built around. Shares the stage's box so it sits dead centre. */
 function FramedCta({ visible }: { visible: boolean }) {
-  const { story } = useCopy();
+  const { story, playUrl } = useCopy();
   const roomy = useMediaQuery("(min-width: 640px)");
   return (
     <div className="pointer-events-none absolute inset-x-0 top-16 bottom-(--caption-share) flex items-center justify-center">
@@ -309,7 +293,7 @@ function FramedCta({ visible }: { visible: boolean }) {
             className="pointer-events-auto"
           >
             <Magnetic>
-              <LinkButton href={PLAY_URL} variant="primary" size={roomy ? "lg" : "md"} className="shadow-panel">
+              <LinkButton href={playUrl} variant="primary" size={roomy ? "lg" : "md"} className="shadow-panel">
                 {story.cta}
               </LinkButton>
             </Magnetic>
@@ -339,8 +323,8 @@ export function DeckStory() {
 
   useMotionValueEvent(scrollYProgress, "change", (progress) => setStage(stageAt(progress)));
   useEffect(() => {
-    const frame = requestAnimationFrame(() => setStage(stageAt(scrollYProgress.get())));
-    return () => cancelAnimationFrame(frame);
+    const pending = requestAnimationFrame(() => setStage(stageAt(scrollYProgress.get())));
+    return () => cancelAnimationFrame(pending);
   }, [scrollYProgress]);
 
   return (

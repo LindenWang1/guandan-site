@@ -7,6 +7,7 @@ import { useCopy } from "@/i18n/LocaleProvider";
 import { REPO_URL } from "@/lib/ladder";
 import { useDismiss } from "@/lib/useDismiss";
 import { LanguageSwitch } from "./LanguageSwitch";
+import { SiteLink } from "./SiteLink";
 import { buttonClasses } from "./ui/Button";
 
 const SHEET = {
@@ -59,10 +60,10 @@ export function MobileNav() {
           >
             <ul className="flex flex-col">
               {header.nav.map((item) => (
-                <motion.li key={item.href} variants={ITEM}>
-                  <a href={item.href} onClick={close} className="flex min-h-14 items-center font-display text-heading font-semibold text-text">
+                <motion.li key={item.to} variants={ITEM}>
+                  <SiteLink to={item.to} onClick={close} className="flex min-h-14 items-center font-display text-heading font-semibold text-text">
                     {item.label}
-                  </a>
+                  </SiteLink>
                 </motion.li>
               ))}
               <motion.li variants={ITEM}>

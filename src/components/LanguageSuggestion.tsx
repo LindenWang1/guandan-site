@@ -1,8 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useCopy } from "@/i18n/LocaleProvider";
+import { pathIn } from "@/i18n/paths";
 import { useToast } from "./Toast";
 
 const DISMISSED_KEY = "guandan-language-suggestion";
@@ -14,6 +15,7 @@ export function LanguageSuggestion() {
   const copy = useCopy();
   const showToast = useToast();
   const router = useRouter();
+  const page = usePathname();
   useEffect(() => {
     if (copy.locale !== "en" || localStorage.getItem(DISMISSED_KEY) || !prefersChinese()) return;
     const remember = () => localStorage.setItem(DISMISSED_KEY, "1");
@@ -27,13 +29,13 @@ export function LanguageSuggestion() {
             label: copy.suggestion.accept,
             onSelect: () => {
               remember();
-              router.push(copy.switchLanguage.href);
+              router.push(pathIn("zh", page));
             },
           },
         }),
       1500,
     );
     return () => window.clearTimeout(timer);
-  }, [copy, showToast, router]);
+  }, [copy, showToast, router, page]);
   return null;
 }

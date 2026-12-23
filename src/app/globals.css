@@ -36,6 +36,9 @@
   --color-line: var(--lacquer-700);
   --color-felt: var(--jade-800);
   --color-felt-rim: var(--oxblood-800);
+  --color-felt-jade: oklch(0.45 0.09 163);
+  --color-felt-midnight: oklch(0.42 0.12 262);
+  --color-felt-plum: oklch(0.42 0.13 325);
   --color-gold: var(--heat-5);
   --color-text: var(--paper-100);
   --color-text-muted: var(--paper-300);
@@ -130,6 +133,7 @@
   h3 {
     font-family: var(--font-display);
     text-wrap: balance;
+    break-after: avoid;
   }
 
   p {
@@ -173,6 +177,7 @@
   }
 
   .felt,
+  .felt-ink,
   .theme-dark {
     --color-page: var(--lacquer-950);
     --color-surface: var(--lacquer-900);
@@ -210,6 +215,11 @@
       radial-gradient(ellipse 60% 50% at 50% 42%, oklch(0.3 0.09 26 / 0.55) 0%, transparent 70%),
       radial-gradient(ellipse 90% 60% at 50% 110%, var(--oxblood-800) 0%, transparent 70%),
       var(--color-page);
+  }
+
+  .scene-fade {
+    mask-image: linear-gradient(to bottom, transparent, black 14%, black 80%, transparent), linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+    mask-composite: intersect;
   }
 
   .lacquer-sheen {

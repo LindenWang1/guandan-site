@@ -2,7 +2,9 @@ import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import characters from "@/app/fonts/characters.json";
 import { en } from "@/i18n/en";
+import { pageOf, pathIn } from "@/i18n/paths";
 import { zh } from "@/i18n/zh";
+import { ENDGAMES } from "@/lib/endgames";
 
 const CHINESE = /[\u3000-\u303f\u3400-\u9fff\uf900-\ufaff\uff00-\uffef]/g;
 
@@ -31,5 +33,20 @@ describe("the Chinese fonts", () => {
 describe("the two languages", () => {
   it("have the same number of items in every list", () => {
     expect(listLengths(zh)).toEqual(listLengths(en));
+  });
+});
+
+describe("page addresses", () => {
+  it("go to the other language and back", () => {
+    for (const page of ["/", "/endgames", "/rules"]) {
+      expect(pageOf(pathIn("zh", page))).toBe(page);
+      expect(pageOf(pathIn("en", page))).toBe(page);
+    }
+  });
+});
+
+describe("the endgames copy", () => {
+  it("still tells the truth about how many there are", () => {
+    expect(ENDGAMES).toHaveLength(30);
   });
 });

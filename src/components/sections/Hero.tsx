@@ -6,7 +6,6 @@ import { useState, type PointerEvent } from "react";
 import { HanText } from "@/i18n/HanText";
 import { useCopy } from "@/i18n/LocaleProvider";
 import { hand } from "@/lib/cards";
-import { PLAY_URL } from "@/lib/ladder";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { PlayingCard } from "../PlayingCard";
 import { Seal } from "../Seal";
@@ -85,7 +84,7 @@ function useParallax() {
 }
 
 export function Hero() {
-  const { hero, story, locale } = useCopy();
+  const { hero, story, locale, playUrl } = useCopy();
   const reduceMotion = useSettledReducedMotion();
   const { track, wordX, wordY, sealRotate } = useParallax();
 
@@ -127,7 +126,7 @@ export function Hero() {
         <div className="mx-auto mt-14 flex max-w-2xl flex-col items-center text-center">
           <p className="text-lead text-text-muted">{hero.body}</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <LinkButton href={PLAY_URL} variant="primary" size="lg">
+            <LinkButton href={playUrl} variant="primary" size="lg">
               {story.cta}
             </LinkButton>
             <LinkButton href="#try" variant="secondary" size="lg">

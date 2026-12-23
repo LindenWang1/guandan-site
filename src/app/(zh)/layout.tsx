@@ -6,7 +6,7 @@ import "lenis/dist/lenis.css";
 import "../globals.css";
 
 export { viewport } from "../site";
-export const metadata = metadataFor(zh, "/zh");
+export const metadata = metadataFor(zh, "/");
 
 export default function ChineseLayout({ children }: { children: ReactNode }) {
   return (

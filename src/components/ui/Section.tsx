@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CardScramble } from "../CardScramble";
+import { PhraseText } from "../PhraseText";
 import { Reveal } from "../Reveal";
 
 type SectionProps = {
@@ -17,7 +17,7 @@ export function Section({ id, title, intro, children, className = "" }: SectionP
       <div className="mx-auto max-w-6xl">
         <header className="mb-12 max-w-4xl md:mb-14">
           <h2 id={headingId} className="text-title font-semibold text-text">
-            {typeof title === "string" ? <CardScramble text={title} /> : title}
+            {typeof title === "string" ? <PhraseText text={title} /> : title}
           </h2>
           {intro && (
             <Reveal delay={0.25} soft>

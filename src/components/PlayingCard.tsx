@@ -6,9 +6,10 @@ import { useEasterEggs } from "./EasterEggs";
 
 export type CardSize = "sm" | "stack" | "md" | "lg" | "stage" | "xl";
 
-const SIZES: Record<CardSize, { box: string; rank: string; pip: string }> = {
+/** Cards marked cornerOnly are too small on phones for a second suit, so they keep just the corner one. */
+const SIZES: Record<CardSize, { box: string; rank: string; pip: string; cornerOnly?: boolean }> = {
   sm: { box: "w-9 h-13 sm:w-12 sm:h-17", rank: "text-small", pip: "text-base sm:text-xl" },
-  stack: { box: "w-8 h-12 sm:w-16 sm:h-23", rank: "text-small sm:text-body", pip: "text-base sm:text-3xl" },
+  stack: { box: "w-8 h-12 sm:w-16 sm:h-23", rank: "text-small sm:text-body", pip: "text-base sm:text-3xl", cornerOnly: true },
   md: { box: "w-16 h-23 sm:w-18 sm:h-26", rank: "text-body", pip: "text-3xl" },
   stage: { box: "w-21 h-30", rank: "text-lead", pip: "text-4xl" },
   xl: { box: "w-28 h-42 sm:w-40 sm:h-58", rank: "text-heading", pip: "text-6xl sm:text-7xl" },
@@ -51,7 +52,7 @@ function NumberFace({ card, size }: { card: Card; size: CardSize }) {
         {rankLabel(card.rank)}
         <span className="mt-0.5 text-[0.85em]">{suitGlyph(card.suit)}</span>
       </span>
-      <span className={`absolute right-2 bottom-1.5 ${SIZES[size].pip}`} aria-hidden="true">
+      <span className={`absolute right-2 bottom-1.5 ${SIZES[size].pip} ${SIZES[size].cornerOnly ? "max-sm:hidden" : ""}`} aria-hidden="true">
         {suitGlyph(card.suit)}
       </span>
     </>

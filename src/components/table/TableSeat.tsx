@@ -95,15 +95,15 @@ export function OtherSeat({ seat, count, place, active }: OtherSeatProps) {
     <div
       role="group"
       aria-label={hand.seatLabel(seat, count)}
-      className={`flex w-full max-w-60 flex-col items-center gap-1.5 rounded-control px-1 py-2.5 transition-[background-color,box-shadow] duration-200 sm:min-h-16 sm:px-4 md:flex-row md:justify-between md:gap-3 ${
-        active ? "bg-page/60 shadow-[0_0_0_2px_var(--color-gold)]" : "bg-page/30 shadow-ring"
+      className={`flex w-full flex-col items-center gap-1 rounded-control bg-page/85 px-1 py-2 transition-[box-shadow] duration-200 sm:px-3 ${
+        active ? "shadow-[0_0_0_2px_var(--color-gold),0_0_32px_oklch(0.83_0.11_86/0.35)]" : "shadow-panel"
       }`}
     >
-      <span className="flex min-w-0 flex-col items-center md:items-start">
+      <span className="flex min-w-0 flex-col items-center">
         <span className="text-small font-semibold text-text">{hand.players[seat]}</span>
-        <span className="text-center text-caption text-text-muted md:text-start">{seat === "partner" ? hand.partner : hand.opponent}</span>
+        <span className="text-center text-caption text-text-muted">{seat === "partner" ? hand.partner : hand.opponent}</span>
       </span>
-      <span className="flex flex-col items-center gap-1 md:items-end">
+      <span className="flex flex-col items-center gap-1">
         {place ? (
           <span className="flex h-7 items-center">
             <span className="rounded-chip bg-accent px-2 py-0.5 text-caption font-semibold text-on-accent">{place}</span>

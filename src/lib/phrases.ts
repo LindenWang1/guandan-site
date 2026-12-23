@@ -28,11 +28,18 @@ const CLAUSE_END = /[，。、：；！？]$/;
 const isHanUnit = (unit: string) => HAN.test(unit);
 const hanLength = (text: string) => [...text].filter((char) => HAN.test(char)).length;
 
+/** Suffixes and particles that belong to the word in front of them, such as the 级 in 专家级. */
+const TRAILING_WORD = /^[级吗吧呢的了]$/;
+
+function belongsToPrevious(previous: string, segment: string) {
+  return NO_BREAK_BEFORE.test(segment) || NO_BREAK_AFTER.test(previous) || TRAILING_WORD.test(segment);
+}
+
 function wordsOf(clause: string): string[] {
   const segmenter = new Intl.Segmenter("zh", { granularity: "word" });
   return [...segmenter.segment(clause)].reduce<string[]>((words, { segment }) => {
     const previous = words.at(-1);
-    if (previous !== undefined && (NO_BREAK_BEFORE.test(segment) || NO_BREAK_AFTER.test(previous))) words[words.length - 1] += segment;
+    if (previous !== undefined && belongsToPrevious(previous, segment)) words[words.length - 1] += segment;
     else words.push(segment);
     return words;
   }, []);

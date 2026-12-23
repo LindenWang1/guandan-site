@@ -4,17 +4,17 @@ import { CaretDownIcon, GithubLogoIcon, type Icon, RobotIcon, UsersThreeIcon } f
 import { AnimatePresence, motion } from "motion/react";
 import { type FocusEvent, type KeyboardEvent, useCallback, useRef, useState } from "react";
 import { useCopy } from "@/i18n/LocaleProvider";
-import { DEPLOY_URL, PLAY_URL, REPO_URL } from "@/lib/ladder";
+import { DEPLOY_URL, REPO_URL } from "@/lib/ladder";
 import { useDismiss } from "@/lib/useDismiss";
 import { buttonClasses } from "./ui/Button";
 
-type PlayOption = { id: "practice" | "room" | "source"; href: string; icon: Icon };
+type PlayOption = { id: "practice" | "room" | "source"; href?: string; icon: Icon };
 
 const LEFT_HALF = "rounded-e-none pe-3";
 const RIGHT_HALF = "rounded-s-none ms-px w-9 px-0";
 
 const OPTIONS: PlayOption[] = [
-  { id: "practice", href: PLAY_URL, icon: RobotIcon },
+  { id: "practice", icon: RobotIcon },
   { id: "room", href: DEPLOY_URL, icon: UsersThreeIcon },
   { id: "source", href: REPO_URL, icon: GithubLogoIcon },
 ];
@@ -32,7 +32,7 @@ function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
 }
 
 export function PlayMenu() {
-  const { playMenu } = useCopy();
+  const { playMenu, playUrl } = useCopy();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -51,7 +51,7 @@ export function PlayMenu() {
 
   return (
     <div ref={rootRef} onBlur={closeWhenFocusLeaves} className="relative flex">
-      <a href={PLAY_URL} className={buttonClasses({ variant: "primary", className: LEFT_HALF })}>
+      <a href={playUrl} className={buttonClasses({ variant: "primary", className: LEFT_HALF })}>
         {playMenu.trigger}
       </a>
       <button
@@ -86,7 +86,7 @@ export function PlayMenu() {
               <a
                 key={option.id}
                 role="menuitem"
-                href={option.href}
+                href={option.href ?? playUrl}
                 onClick={close}
                 className="flex items-start gap-3 rounded-[0.875rem] px-3 py-2.5 text-left outline-offset-0 hover:bg-surface-hover focus-visible:bg-surface-hover"
               >

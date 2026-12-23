@@ -1,6 +1,7 @@
 import { BIG_JOKER, type Card, isWild, rankLabel, SMALL_JOKER, type Suit } from "@/lib/cards";
 import type { Combo } from "@/lib/combos";
 import type { SeatId } from "@/lib/finish";
+import { PLAY_URL } from "@/lib/ladder";
 import type { Copy } from "./en";
 
 const SUIT_NAMES: Record<Suit, string> = { spades: "黑桃", hearts: "红桃", clubs: "梅花", diamonds: "方块", joker: "" };
@@ -41,18 +42,27 @@ export const zh: Copy = {
     title: "掼蛋：打开浏览器就能玩，完全免费",
     description: "在浏览器里和五个难度的 AI 打掼蛋，其中有一个靠自我对弈学会这门游戏的神经网络。也可以自己搭建服务器，和朋友开私人房间。",
   },
-  switchLanguage: { label: "English", lang: "en", href: "/" },
+  switchLanguage: { label: "English", lang: "en", locale: "en" },
+  playUrl: `${PLAY_URL}?lang=zh`,
   header: {
     skip: "跳到正文",
     brand: "掼蛋",
     sectionsLabel: "栏目",
     nav: [
-      { href: "#try", label: "残局题" },
-      { href: "#hand", label: "打一局" },
-      { href: "#combinations", label: "牌型" },
-      { href: "#ai", label: "AI 对手" },
-      { href: "#together", label: "约人开局" },
+      { to: "#try", label: "入门" },
+      { to: "#hand", label: "打一局" },
+      { to: "/endgames", label: "残局" },
+      { to: "/rules", label: "规则" },
+      { to: "#ai", label: "AI 对手" },
+      { to: "#together", label: "约人开局" },
     ],
+    pages: [
+      { to: "/", label: "首页" },
+      { to: "/endgames", label: "残局" },
+      { to: "/rules", label: "规则" },
+    ],
+    footerLabel: "页面",
+    playHand: "打一局",
     source: "GitHub 上的源代码",
     openMenu: "打开栏目菜单",
     closeMenu: "关闭栏目菜单",
@@ -94,7 +104,7 @@ export const zh: Copy = {
       },
     ],
     practice: "开一局练习",
-    tryHere: "先做几道残局题",
+    full: "查看完整规则",
   },
   cards: {
     name: cardName,
@@ -130,8 +140,8 @@ export const zh: Copy = {
     ],
     seats: { you: "你", partner: "搭档", opponent: "对手" },
     keepScrolling: "点一下牌可以洗牌，往下滚动开始发牌",
-    tryPuzzle: "先做一道残局题",
-    tryFirst: "或者先做几道残局题热热身",
+    tryPuzzle: "先做一道小题",
+    tryFirst: "或者先做几道小题热热身",
     cta: "和 AI 打一局",
   },
   hero: {
@@ -140,7 +150,7 @@ export const zh: Copy = {
     footnote: "免费开源，支持英文和简体中文。",
   },
   puzzle: {
-    title: "四道残局题，快速上手",
+    title: "四道小题，快速上手",
     intro: "每道题对应一条每局都会用到的规则。现在打 2，所以红桃 2 是逢人配。",
     progress: (hand: number, total: number) => `第 ${hand} 题，共 ${total} 题`,
     played: (name: string) => `${name} 出的牌`,
@@ -249,6 +259,8 @@ export const zh: Copy = {
     title: "上桌打一局真牌",
     intro: "这副牌由四个专家级 AI 发牌并打完开局。你从中途坐下，手里大约还剩十张牌。搭档和两个对手都由游戏里的 AI 来打，难度由你选。",
     levelLabel: "AI 难度",
+    feltLabel: "桌布颜色",
+    felts: { jade: "翡翠绿", midnight: "午夜蓝", plum: "梅子紫" },
     players: PLAYER_NAMES,
     partner: "你的搭档",
     opponent: "对手",
@@ -367,7 +379,7 @@ export const zh: Copy = {
       },
       {
         question: "我从没玩过，该从哪里开始？",
-        answer: "先做本页上方的四道残局题，接着在下面打一局。默认难度是中等，也可以换成入门。之后打开游戏里的九节课教程，剩下的自然就明白了。",
+        answer: "先做本页上方的四道小题，接着在下面打一局。默认难度是中等，也可以换成入门。之后打开游戏里的九节课教程，剩下的自然就明白了。",
       },
       {
         question: "可以用中文玩吗？",
@@ -378,6 +390,69 @@ export const zh: Copy = {
         answer: "可以。代码仓库里有一份分步指南，教你用 Cloudflare 免费套餐搭建自己的版本，在线房间需要的数据库也包括在内。",
       },
     ],
+  },
+  endgames: {
+    meta: {
+      title: "掼蛋残局：三十道题，每题只有一种领牌能赢",
+      description: "三十道明牌掼蛋残局。每道题都把所有出法推演到底，确认只有一种领牌能赢，其中有些连游戏里的专家级 AI 也会选错。",
+    },
+    title: "只有一种赢法的残局",
+    intro: "所有人的牌都摊开，由你先出。让你或搭档 Jade 赶在 River 和 Lotus 之前出完牌。只有一种领牌能赢，另外三家也不会出错。",
+    levelNote: "现在打 2，所以红桃 2 是逢人配。",
+    puzzle: (id: number) => `第 ${id} 题`,
+    today: "今日残局",
+    todayShort: "今日",
+    solved: "已解开",
+    progress: (count: number, total: number) => `已解开 ${count} 题，共 ${total} 题`,
+    tileLabel: (id: number, solved: boolean, today: boolean) =>
+      [`第 ${id} 题`, today && "今日残局", solved && "已解开"].filter(Boolean).join("，"),
+    openHand: (seat: SeatId) => `${PLAYER_NAMES[seat]} 的明牌`,
+    toBeat: (seat: SeatId) => (seat === "you" ? "你出的牌" : `${PLAYER_NAMES[seat]} 出的牌`),
+    clear: "桌面是空的",
+    yourLead: "由你领出，什么牌型都可以。",
+    partnerLeads: "这一轮是搭档 Jade 最大。可以让搭档继续领牌，也可以压过去。",
+    hintPass: "这里不出才能赢。",
+    won: { you: "你最先出完，你们队赢了。", partner: "Jade 最先出完，你们队赢了。" },
+    afterMove: (moved: string, message: string) => `${moved}${message}`,
+    lost: (moved: string) => `${moved}这样打下去，对方总能抢先出完。`,
+    takeBack: "收回这一步",
+    restart: "重新开始",
+    next: "下一题",
+    copyLink: "复制这道题的链接",
+    copied: "链接已复制。",
+    copyFailed: "没能复制链接，可以直接从地址栏复制。",
+    pickerTitle: "选一道题",
+    pickerIntro: "题目从易到难排列。解开的题会翻到正面，进度保存在这个浏览器里。",
+    tiers: {
+      warmUp: { name: "热身", note: "中等、困难和专家级都能找到正确的领牌。" },
+      tricky: { name: "有点难", note: "中等、困难和专家级里，至少有一个会领错。" },
+      stumpsExpert: { name: "难倒专家", note: "中等、困难和专家级全都领错。不过它们只看得到自己的牌，而你看得到所有人的牌。" },
+    },
+    teaserTitle: "你读牌能比专家级更准吗？",
+    teaserBody: "这是一道明牌残局。由你先出，只有一种领牌能赢，而专家级 AI 只看自己的手牌，选了另一种。",
+    teaserLink: "来解这一题",
+    teaserAll: "查看全部三十题",
+  },
+  rulesPage: {
+    meta: {
+      title: "掼蛋规则：玩法、牌型大小与升级",
+      description: "一页看懂掼蛋规则：发牌、十种牌型、炸弹大小、逢人配、升级和进贡，可以免费打印。",
+    },
+    title: "掼蛋规则",
+    intro: "牌桌上要用的规则都在这一页。可以打印出来带去牌局，也可以在线打牌时开着对照。",
+    print: "打印规则",
+    contents: "本页内容",
+    basics: "一局怎么打",
+    shapes: "可以出哪些牌",
+    shapesIntro: "领出的人决定牌型。之后的人要出同样牌型且更大的牌，或者出炸弹。下面的例子都是打 2 时的牌。",
+    bombs: "哪个炸弹更大",
+    bombsIntro: "从小到大排列。张数相同的炸弹，点数大的赢。",
+    ranks: "牌的大小",
+    ranksBody: (level: string) =>
+      `从小到大：2 3 4 5 6 7 8 9 10 J Q K A，然后是级牌，最后是小王和大王。打 ${level} 的时候，${level} 就比 A 还大。组成顺子、连对和钢板时，每张牌都回到原来的位置。`,
+    scoring: "赢了升几级",
+    scoringColumns: { result: "头游的搭档排第几", levels: "升级数" },
+    practice: "学完就来练练手",
   },
   final: {
     title: "给自己发一手牌吧，AI 随时奉陪。",

@@ -2,7 +2,7 @@
  * Card positions for the scroll story. Every formation places the same 40 cards on a
  * 1000 × 680 stage whose origin is the stage centre. rotateY 180 shows the card back.
  */
-export type Pose = { x: number; y: number; rotate: number; rotateY: number; z: number; scale: number; opacity: number };
+export type Pose = { x: number; y: number; rotate: number; rotateY: number; z: number; scale: number };
 
 export const CARD_COUNT = 40;
 export const HAND_SIZE = 27;
@@ -17,7 +17,7 @@ const round = (value: number) => Math.round(value * 100) / 100;
 
 /** Values are rounded so server and browser render identical transforms. */
 function pose(partial: Partial<Pose>): Pose {
-  const full = { x: 0, y: 0, rotate: 0, rotateY: 0, z: 0, scale: 1, opacity: 1, ...partial };
+  const full = { x: 0, y: 0, rotate: 0, rotateY: 0, z: 0, scale: 1, ...partial };
   return Object.fromEntries(Object.entries(full).map(([key, value]) => [key, round(value)])) as Pose;
 }
 

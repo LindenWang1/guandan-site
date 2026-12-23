@@ -9,34 +9,36 @@ import { MobileNav } from "./MobileNav";
 import { PlayMenu } from "./PlayMenu";
 import { RulesDrawer } from "./RulesDrawer";
 import { Seal } from "./Seal";
+import { SiteLink } from "./SiteLink";
 import { LinkButton } from "./ui/Button";
 
 export function SiteHeader() {
   const { header } = useCopy();
   const { tapSeal } = useEasterEggs();
   return (
-    <header className="theme-dark fixed inset-x-0 top-0 z-50 bg-page/80 backdrop-blur-md">
+    <header className="theme-dark print:hidden fixed inset-x-0 top-0 z-50 bg-page/80 backdrop-blur-md">
       <a
         href="#main"
         className="absolute top-2 left-2 -translate-y-20 rounded-control bg-card-face px-4 py-2 text-small font-medium text-card-ink focus-visible:translate-y-0"
       >
         {header.skip}
       </a>
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-3 sm:gap-6 sm:px-8">
-        <a href="#top" onClick={tapSeal} className="flex shrink-0 items-center gap-2.5 rounded-control font-display text-lead font-semibold">
+      <div className="px-3 sm:px-8">
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 sm:gap-6">
+        <SiteLink to="#top" onClick={tapSeal} className="flex shrink-0 items-center gap-2.5 rounded-control font-display text-lead font-semibold">
           <Seal characters="掼" size={30} />
           <span className="max-[23rem]:sr-only">{header.brand}</span>
-        </a>
+        </SiteLink>
         <nav aria-label={header.sectionsLabel} className="ml-auto hidden xl:block">
           <ul className="flex items-center gap-1">
             {header.nav.map((item) => (
-              <li key={item.href}>
-                <a
-                  href={item.href}
+              <li key={item.to}>
+                <SiteLink
+                  to={item.to}
                   className="rounded-control px-3 py-2 text-small whitespace-nowrap text-text-muted transition-colors duration-150 hover:text-text"
                 >
                   {item.label}
-                </a>
+                </SiteLink>
               </li>
             ))}
           </ul>
@@ -50,6 +52,7 @@ export function SiteHeader() {
           <MobileNav />
           <PlayMenu />
         </div>
+      </div>
       </div>
     </header>
   );

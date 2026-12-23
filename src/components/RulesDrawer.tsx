@@ -5,8 +5,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useCopy } from "@/i18n/LocaleProvider";
-import { PLAY_URL } from "@/lib/ladder";
-import { LinkButton } from "./ui/Button";
+import { SiteLink } from "./SiteLink";
+import { buttonClasses, LinkButton } from "./ui/Button";
 
 const MORPH = { type: "spring", duration: 0.45, bounce: 0 } as const;
 
@@ -57,7 +57,7 @@ function trapTab(event: KeyboardEvent<HTMLDivElement>) {
 }
 
 export function RulesDrawer() {
-  const { rules } = useCopy();
+  const { rules, playUrl } = useCopy();
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -155,12 +155,12 @@ export function RulesDrawer() {
                   </ol>
                 </div>
                 <div className="flex flex-wrap gap-2 px-6 py-4 shadow-[0_-1px_0_oklch(1_0_0/0.06)]">
-                  <LinkButton href={PLAY_URL} variant="primary">
+                  <LinkButton href={playUrl} variant="primary">
                     {rules.practice}
                   </LinkButton>
-                  <LinkButton href="#try" variant="secondary" onClick={() => setOpen(false)}>
-                    {rules.tryHere}
-                  </LinkButton>
+                  <SiteLink to="/rules" className={buttonClasses({ variant: "secondary" })} onClick={() => setOpen(false)}>
+                    {rules.full}
+                  </SiteLink>
                 </div>
               </motion.div>
             </motion.div>

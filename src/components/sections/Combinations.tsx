@@ -2,9 +2,9 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useRef, useState, type KeyboardEvent } from "react";
-import type { Copy } from "@/i18n/en";
 import { useCopy } from "@/i18n/LocaleProvider";
 import { hand } from "@/lib/cards";
+import { BOMB_SIZES, SHAPES } from "@/lib/shapes";
 import { OverlappingCards } from "../OverlappingCards";
 import { PlayingCard } from "../PlayingCard";
 import { TiltCard } from "../TiltCard";
@@ -15,24 +15,6 @@ const LEVEL = 2;
 /** Shapes this short get larger cards, so a single still fills the table. */
 const FEW_CARDS = 3;
 const cardStep = (count: number) => (count <= FEW_CARDS ? "[--card-step:5.5rem] sm:[--card-step:9rem]" : "[--card-step:4.5rem] sm:[--card-step:6rem]");
-
-type ShapeId = keyof Copy["shapes"]["items"];
-
-const SHAPES: { id: ShapeId; cards: string }[] = [
-  { id: "single", cards: "Ks" },
-  { id: "pair", cards: "9h 9c" },
-  { id: "triple", cards: "6s 6d 6c" },
-  { id: "full-house", cards: "Js Jh Jd 4c 4s" },
-  { id: "straight", cards: "8d 9s Th Jc Qd" },
-  { id: "tube", cards: "5s 5d 6h 6c 7s 7d" },
-  { id: "plate", cards: "Ts Td Tc Js Jh Jc" },
-  { id: "bomb", cards: "8s 8h 8c 8d 8s" },
-  { id: "straight-flush", cards: "9c Tc Jc Qc Kc" },
-  { id: "jokers", cards: "SJ SJ BJ BJ" },
-];
-
-/** Cards in each bomb on the ladder, lowest first. Names come from the copy in the same order. */
-const BOMB_SIZES = [4, 5, 5, 6, 7, 8, 9, 10, 4];
 
 const KEY_STEPS: Record<string, (index: number, count: number) => number> = {
   ArrowRight: (index, count) => (index + 1) % count,

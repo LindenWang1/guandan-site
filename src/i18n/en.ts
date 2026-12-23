@@ -1,6 +1,7 @@
 import { BIG_JOKER, type Card, isWild, rankLabel, SMALL_JOKER, type Suit } from "@/lib/cards";
 import type { Combo } from "@/lib/combos";
 import type { SeatId } from "@/lib/finish";
+import { PLAY_URL } from "@/lib/ladder";
 
 const SUIT_NAMES: Record<Suit, string> = { spades: "spades", hearts: "hearts", clubs: "clubs", diamonds: "diamonds", joker: "joker" };
 
@@ -53,18 +54,27 @@ export const en = {
     description:
       "Play Guandan (掼蛋) in your browser against five levels of AI, including a neural network that taught itself the game, or host private rooms for your friends.",
   },
-  switchLanguage: { label: "中文", lang: "zh-Hans", href: "/zh" },
+  switchLanguage: { label: "中文", lang: "zh-Hans", locale: "zh" },
+  playUrl: PLAY_URL,
   header: {
     skip: "Skip to content",
     brand: "Guandan",
     sectionsLabel: "Sections",
     nav: [
-      { href: "#try", label: "Puzzles" },
-      { href: "#hand", label: "Play a hand" },
-      { href: "#combinations", label: "Combinations" },
-      { href: "#ai", label: "The AI" },
-      { href: "#together", label: "Play together" },
+      { to: "#try", label: "Learn" },
+      { to: "#hand", label: "Play a hand" },
+      { to: "/endgames", label: "Endgames" },
+      { to: "/rules", label: "Rules" },
+      { to: "#ai", label: "The AI" },
+      { to: "#together", label: "Play together" },
     ],
+    pages: [
+      { to: "/", label: "Home" },
+      { to: "/endgames", label: "Endgames" },
+      { to: "/rules", label: "Rules" },
+    ],
+    footerLabel: "Pages",
+    playHand: "Play a hand",
     source: "Source code on GitHub",
     openMenu: "Open sections menu",
     closeMenu: "Close sections menu",
@@ -106,7 +116,7 @@ export const en = {
       },
     ],
     practice: "Play a practice game",
-    tryHere: "Try the puzzles",
+    full: "Read the full rules",
   },
   cards: {
     name: cardName,
@@ -302,6 +312,8 @@ export const en = {
     intro:
       "Four Expert players dealt these cards and played the opening. You step into the front seat with about ten cards left, and the game’s own AI plays your partner and both opponents at the level you pick.",
     levelLabel: "AI level",
+    feltLabel: "Table color",
+    felts: { jade: "Jade", midnight: "Midnight", plum: "Plum" },
     players: PLAYER_NAMES,
     partner: "Your partner",
     opponent: "Opponent",
@@ -445,6 +457,75 @@ export const en = {
           "Yes. The repository includes a step-by-step guide for running your own copy on Cloudflare’s free tier, database for online rooms included.",
       },
     ],
+  },
+  endgames: {
+    meta: {
+      title: "Guandan endgames: thirty puzzles with one winning lead",
+      description:
+        "Thirty Guandan endgame puzzles with every card face up. Each has exactly one winning lead, checked by playing out every line, and some of them fool the game’s Expert AI.",
+    },
+    title: "Endgames with one way to win",
+    intro:
+      "Every card is face up and you lead. Get yourself or Jade out of cards before River or Lotus does. Only one lead works, and the other three players never make a mistake.",
+    levelNote: "We’re playing at level 2, so the two of hearts is wild.",
+    puzzle: (id: number) => `Puzzle ${id}`,
+    today: "Today’s puzzle",
+    todayShort: "Today",
+    solved: "Solved",
+    progress: (count: number, total: number) => `${count} of ${total} solved`,
+    tileLabel: (id: number, solved: boolean, today: boolean) =>
+      [`Puzzle ${id}`, today && "today’s puzzle", solved && "solved"].filter(Boolean).join(", "),
+    openHand: (seat: SeatId) => `${PLAYER_NAMES[seat]}’s cards, face up`,
+    toBeat: (seat: SeatId) => `${PLAYER_NAMES[seat]} played`,
+    clear: "The table is clear",
+    yourLead: "Your lead. Any shape will do.",
+    partnerLeads: "Jade is winning this trick. You can leave it alone or play over it.",
+    hintPass: "Passing is what wins here.",
+    won: { you: "You’re out first, so your team wins.", partner: "Jade is out first, so your team wins." },
+    afterMove: (moved: string, message: string) => `${moved} ${message}`,
+    lost: (moved: string) => `${moved} From here, the other team can always go out first.`,
+    takeBack: "Take that back",
+    restart: "Start over",
+    next: "Next puzzle",
+    copyLink: "Copy a link to this puzzle",
+    copied: "Link copied.",
+    copyFailed: "The link couldn’t be copied. You can copy it from the address bar instead.",
+    pickerTitle: "Pick a puzzle",
+    pickerIntro: "The order runs from gentle to hard. Solved puzzles turn face up, and your progress stays in this browser.",
+    tiers: {
+      warmUp: { name: "Warm-up", note: "Medium, Hard and Expert all find the winning lead." },
+      tricky: { name: "Tricky", note: "At least one of Medium, Hard and Expert leads the wrong cards." },
+      stumpsExpert: {
+        name: "Harder than Expert",
+        note: "Medium, Hard and Expert all lead the wrong cards. They only see their own hand, though, and you can see everyone’s.",
+      },
+    },
+    teaserTitle: "Think you can read the table better than Expert?",
+    teaserBody: "Here’s an endgame with every card face up. You lead, and exactly one lead wins. Our Expert AI, which only sees its own cards, picks a different one.",
+    teaserLink: "Solve this one",
+    teaserAll: "See all thirty",
+  },
+  rulesPage: {
+    meta: {
+      title: "Guandan rules: how to play, every combination and scoring",
+      description:
+        "The rules of Guandan (掼蛋) on one page: the deal, all ten combinations, which bomb beats which, wild cards, climbing levels and tribute. Free to print.",
+    },
+    title: "The rules of Guandan",
+    intro: "Everything you need at the table is on this page. Print it for a real game, or keep it open next to an online one.",
+    print: "Print the rules",
+    contents: "On this page",
+    basics: "How a hand works",
+    shapes: "What you can play",
+    shapesIntro: "Whoever leads picks the shape. Everyone after plays the same shape, only higher, or a bomb. These examples are at level 2.",
+    bombs: "Which bomb wins",
+    bombsIntro: "The list runs from weakest to strongest. Between two bombs of the same size, the higher rank wins.",
+    ranks: "Card order",
+    ranksBody: (level: string) =>
+      `From low to high: 2 3 4 5 6 7 8 9 10 J Q K A, then the current level’s rank, then the Small Joker and the Big Joker. At level ${level}, that puts the ${level}s above the Aces. In straights, tubes and plates every card goes back to its usual place.`,
+    scoring: "How far you climb",
+    scoringColumns: { result: "Where the winner’s partner finishes", levels: "Levels gained" },
+    practice: "Practice what you’ve read",
   },
   final: {
     title: "Deal yourself in. The AI is always up for another hand.",

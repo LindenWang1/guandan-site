@@ -21,9 +21,9 @@ function sourceFiles() {
 
 const charactersIn = (files) => [...new Set(files.flatMap(({ text }) => text.match(CHINESE) ?? []))].sort().join("");
 
-async function fetchFace(family, characters) {
+async function fetchFace(family, characters, browser = MODERN_BROWSER) {
   const url = `https://fonts.googleapis.com/css2?family=${family}&text=${encodeURIComponent(characters)}`;
-  const css = await fetch(url, { headers: { "User-Agent": MODERN_BROWSER } }).then(requireOk).then((reply) => reply.text());
+  const css = await fetch(url, { headers: { "User-Agent": browser } }).then(requireOk).then((reply) => reply.text());
   const fontUrls = [...css.matchAll(/url\((https:[^)]+)\)/g)].map((match) => match[1]);
   if (fontUrls.length !== 1) throw new Error(`Expected one file for ${family}, got ${fontUrls.length}`);
   return Buffer.from(await fetch(fontUrls[0]).then(requireOk).then((reply) => reply.arrayBuffer()));
@@ -50,4 +50,20 @@ for (const { file, family, characters } of FACES) {
   writeFileSync(join(OUTPUT, `${file}.woff2`), font);
   console.log(`${file}.woff2: ${characters.length} characters, ${Math.round(font.length / 1024)} KB`);
 }
+
+/** Share images are drawn by a tool that only reads TrueType, which Google serves to browsers it doesn't know. */
+const PLAIN_CLIENT = "font-subsetter";
+const shareText = readFileSync(join(SOURCE, "i18n", "share.json"), "utf8");
+const shareCharacters = [...new Set(shareText.replace(/\s/g, " "))].sort().join("");
+const SHARE_FACES = [
+  { file: "share-seal", family: "Noto+Serif+SC:wght@900" },
+  { file: "share-display", family: "Bricolage+Grotesque:wght@700" },
+  { file: "share-han", family: "Noto+Sans+SC:wght@500" },
+];
+for (const { file, family } of SHARE_FACES) {
+  const font = await fetchFace(family, shareCharacters, PLAIN_CLIENT);
+  writeFileSync(join(OUTPUT, `${file}.ttf`), font);
+  console.log(`${file}.ttf: ${Math.round(font.length / 1024)} KB`);
+}
+
 writeFileSync(join(OUTPUT, "characters.json"), `${JSON.stringify({ en: outsideChineseCopy, zh: everywhere }, null, 2)}\n`);

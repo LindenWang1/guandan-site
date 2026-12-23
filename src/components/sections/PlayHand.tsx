@@ -1,129 +1,87 @@
 "use client";
 
 import { ArrowRightIcon, CardsIcon, LightbulbIcon } from "@phosphor-icons/react";
-import { AnimatePresence, LayoutGroup, motion } from "motion/react";
+import { LayoutGroup, motion } from "motion/react";
 import { useRef, useState } from "react";
 import { useCopy } from "@/i18n/LocaleProvider";
-import { fanPose } from "@/lib/fan";
-import { outcomeOf, type SeatId } from "@/lib/finish";
-import { AI_LEVELS, PLAY_URL } from "@/lib/ladder";
-import { useMediaQuery } from "@/lib/useMediaQuery";
+import { outcomeOf, type SeatId, SEATS } from "@/lib/finish";
+import { AI_LEVELS } from "@/lib/ladder";
 import type { TableSession, TableView } from "@/lib/tableSession";
-import { HandCard } from "../HandCard";
-import { OverlappingCards } from "../OverlappingCards";
-import { Seal } from "../Seal";
 import { type Choice, tableAnnouncement, tableMessage } from "../table/tableMessage";
+import { type Felt, FeltPicker, LacquerTable } from "../table/LacquerTable";
 import { useTable } from "../table/TableProvider";
 import { OtherSeat, SeatPlay } from "../table/TableSeat";
+import { WinningSeal } from "../table/WinningSeal";
+import { YourCards } from "../table/YourCards";
 import { Button, LinkButton } from "../ui/Button";
-import { FeltSurface } from "../ui/FeltSurface";
 import { Section } from "../ui/Section";
 import { ToggleButton } from "../ui/ToggleButton";
 
-const TABLE_LEVEL = 2;
-/** A hand this small has room to fan out. */
-const FANS_AT = 6;
-/** The most cards a phone can show in one row and still leave each one easy to tap. */
-const PHONE_ROW = 8;
 const EASIEST_FIRST = [...AI_LEVELS].reverse();
-const FLAT = { rotate: 0, y: 0 };
 
 function LevelPicker({ session, view }: { session: TableSession; view: TableView }) {
   const { ai, hand } = useCopy();
   return (
-    <div className="flex flex-col gap-2 p-2 sm:p-3 lg:flex-row lg:items-center lg:gap-6">
-      <div className="flex shrink-0 flex-wrap gap-1" role="group" aria-label={hand.levelLabel}>
+    <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:gap-6">
+      <div className="-ml-4 flex shrink-0 flex-wrap gap-1 lg:ml-0" role="group" aria-label={hand.levelLabel}>
         {EASIEST_FIRST.map((level) => (
           <ToggleButton key={level} selected={view.opponent === level} onClick={() => session.sitWith(level)}>
             {ai.levels[level].name}
           </ToggleButton>
         ))}
       </div>
-      <p className="min-h-10 content-center px-4 text-small text-text-muted lg:px-0">{ai.levels[view.opponent].summary}</p>
+      <p className="min-h-10 content-center text-small text-text-muted">{ai.levels[view.opponent].summary}</p>
     </div>
   );
 }
 
-function OtherPlayer({ seat, view, className = "" }: { seat: SeatId; view: TableView; className?: string }) {
+/** Where each seat's name plate and played cards sit: round the tall table on phones, the wide one on laptops. */
+const PLATE_PLACES: Record<Exclude<SeatId, "you">, string> = {
+  partner: "top-[1%] left-1/2 -translate-x-1/2",
+  left: "top-[30%] left-0 sm:left-[2%] lg:top-[34%]",
+  right: "top-[30%] right-0 sm:right-[2%] lg:top-[34%]",
+};
+const PLAY_PLACES: Record<SeatId, string> = {
+  partner: "top-[17%] left-1/2 -translate-x-1/2 lg:top-[19%]",
+  left: "top-[54%] left-[14%] sm:left-[22%] lg:top-[34%] lg:left-[19%]",
+  right: "top-[54%] right-[14%] sm:right-[22%] lg:top-[34%] lg:right-[19%]",
+  you: "top-[67%] left-1/2 -translate-x-1/2 lg:top-[49%]",
+};
+const OTHER_SEATS = ["partner", "left", "right"] as const;
+
+function Plates({ view }: { view: TableView }) {
   const { climb } = useCopy();
-  const place = view.finished.indexOf(seat);
-  return (
-    <div className={`flex min-w-0 flex-col items-center gap-2 ${className}`}>
-      <OtherSeat seat={seat} count={view.cardCounts[seat]} place={place === -1 ? null : climb.places[place]} active={view.turn === seat} />
+  return OTHER_SEATS.map((seat) => {
+    const place = view.finished.indexOf(seat);
+    return (
+      <div key={seat} className={`absolute w-24 sm:w-36 ${PLATE_PLACES[seat]}`}>
+        <OtherSeat seat={seat} count={view.cardCounts[seat]} place={place === -1 ? null : climb.places[place]} active={view.turn === seat} />
+      </div>
+    );
+  });
+}
+
+function Plays({ view }: { view: TableView }) {
+  return SEATS.map((seat) => (
+    <div key={seat} className={`absolute ${PLAY_PLACES[seat]}`}>
       <SeatPlay seat={seat} action={view.actions[seat]} leading={view.leader === seat || view.leader === null} />
     </div>
-  );
+  ));
 }
 
-function WinningSeal({ shown }: { shown: boolean }) {
-  return (
-    <AnimatePresence>
-      {shown && (
-        <motion.div
-          initial={{ opacity: 0, scale: 1.6, rotate: -14 }}
-          animate={{ opacity: 1, scale: 1, rotate: -6 }}
-          exit={{ opacity: 0, transition: { duration: 0.15 } }}
-          transition={{ type: "spring", duration: 0.4, bounce: 0, delay: 0.5 }}
-          className="pointer-events-none absolute inset-x-0 bottom-8 flex justify-center sm:bottom-10"
-        >
-          <Seal characters="胜" size={132} />
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
-}
+type HandTableProps = { felt: Felt; view: TableView; selectedIds: string[]; onToggle: (id: string) => void };
 
-function handRows<Item>(cards: Item[], wide: boolean) {
-  if (wide || cards.length <= PHONE_ROW) return [cards];
-  const half = Math.floor(cards.length / 2);
-  return [cards.slice(0, half), cards.slice(half)];
-}
-
-function YourCards({ view, selectedIds, onToggle }: FeltProps) {
-  const { hand } = useCopy();
-  const wide = useMediaQuery("(min-width: 640px)");
-  const count = view.hand.length;
-  return (
-    <div role="group" aria-label={hand.yourHand} className="relative mt-2 flex min-h-54 flex-col justify-end gap-2 px-1 pt-6 sm:min-h-34">
-      {handRows(view.hand, wide).map((row, position) => (
-        <OverlappingCards key={position} step="[--card-step:2.75rem] sm:[--card-step:3.5rem]">
-          {row.map((card, index) => (
-            <HandCard
-              key={card.id}
-              card={card}
-              level={TABLE_LEVEL}
-              pose={count <= FANS_AT ? fanPose(index, count) : FLAT}
-              selected={selectedIds.includes(card.id)}
-              onToggle={() => onToggle(card.id)}
-            />
-          ))}
-        </OverlappingCards>
-      ))}
-    </div>
-  );
-}
-
-type FeltProps = { view: TableView; selectedIds: string[]; onToggle: (id: string) => void };
-
-function TableFelt({ view, selectedIds, onToggle }: FeltProps) {
+function HandTable({ felt, view, selectedIds, onToggle }: HandTableProps) {
   const won = view.over && outcomeOf(view.finished).winners === "yours";
   return (
-    <div className="table-rim rounded-panel p-2 sm:p-3">
-      <FeltSurface className="rounded-panel-inner px-1.5 py-4 sm:px-6 sm:py-6">
-        <LayoutGroup id={`hand-${view.deal}`}>
-          <div className="relative grid grid-cols-3 gap-x-2 sm:gap-x-6">
-            <OtherPlayer seat="left" view={view} className="sm:pt-16" />
-            <div className="flex min-w-0 flex-col items-center gap-1">
-              <OtherPlayer seat="partner" view={view} className="w-full" />
-              <SeatPlay seat="you" action={view.actions.you} leading={view.leader === "you" || view.leader === null} />
-            </div>
-            <OtherPlayer seat="right" view={view} className="sm:pt-16" />
-          </div>
-          <YourCards view={view} selectedIds={selectedIds} onToggle={onToggle} />
-        </LayoutGroup>
+    <LayoutGroup id={`hand-${view.deal}`}>
+      <LacquerTable felt={felt}>
+        <Plates view={view} />
+        <Plays view={view} />
         <WinningSeal shown={won} />
-      </FeltSurface>
-    </div>
+      </LacquerTable>
+      <YourCards cards={view.hand} selectedIds={selectedIds} onToggle={onToggle} className="min-h-50" />
+    </LayoutGroup>
   );
 }
 
@@ -135,7 +93,7 @@ function NetworkOpinion({ view }: { view: TableView }) {
 }
 
 function HandResult({ view, onNext }: { view: TableView; onNext: () => void }) {
-  const { hand, climb } = useCopy();
+  const { hand, climb, playUrl } = useCopy();
   const outcome = outcomeOf(view.finished);
   const { matched, asked } = view.agreements;
   return (
@@ -151,7 +109,7 @@ function HandResult({ view, onNext }: { view: TableView; onNext: () => void }) {
         {asked > 0 && <p className="mt-1 text-small text-text-muted">{hand.agreement(matched, asked)}</p>}
       </div>
       <div className="flex flex-wrap gap-2">
-        <LinkButton variant="secondary" href={PLAY_URL}>
+        <LinkButton variant="secondary" href={playUrl}>
           {hand.fullGame}
           <ArrowRightIcon size={16} aria-hidden="true" />
         </LinkButton>
@@ -210,6 +168,7 @@ export function PlayHand() {
   const { hand } = copy;
   const { session, view } = useTable();
   const chosen = useChosenCards(session, view);
+  const [felt, setFelt] = useState<Felt>("jade");
   const messageRef = useRef<HTMLDivElement>(null);
 
   // The buttons switch off while the others play, so focus waits on the message instead of getting lost.
@@ -222,10 +181,13 @@ export function PlayHand() {
 
   return (
     <Section id="hand" title={hand.title} intro={hand.intro}>
-      <div className="rounded-panel-outer bg-surface p-2 shadow-panel">
-        <LevelPicker session={session} view={view} />
-        <TableFelt view={view} selectedIds={chosen.ids} onToggle={chosen.toggle} />
-        <div className="min-h-44 px-3 py-5 sm:min-h-32 sm:px-6">
+      <div>
+        <div className="mb-6 flex items-start justify-between gap-4 lg:mb-2 lg:items-center">
+          <LevelPicker session={session} view={view} />
+          <FeltPicker felt={felt} onPick={setFelt} />
+        </div>
+        <HandTable felt={felt} view={view} selectedIds={chosen.ids} onToggle={chosen.toggle} />
+        <div className="mx-auto min-h-44 max-w-4xl pt-6 sm:min-h-32">
           <div ref={messageRef} tabIndex={-1} className="focus:outline-none">
             <p role="status" className="sr-only">
               {tableAnnouncement(view, chosen.choice, copy)}
