@@ -456,9 +456,10 @@ export class Game {
   play(p, ids, key) {
     const move = this.chosenMove(p, ids, key);
     this.hands[p] = this.hands[p].filter((c) => !ids.includes(c.id));
+    const led = !this.trick;
     this.trick = { player: p, move };
     this.lastActualMove = { player: p, move };
-    this.playedCards.push({ player: p, move });
+    this.playedCards.push({ player: p, move, led });
     this.passes = 0;
     this.lastMoves[p] = label(move);
     this.log(`${this.names[p]} plays ${label(move)}.`);
@@ -544,11 +545,22 @@ export class Game {
       winner = order[0] % 2,
       partnerPlace = order.indexOf((order[0] + 2) % 4) + 1,
       delta = promotionFor(partnerPlace),
-      atAce = this.level === 14;
+      atAce = this.level === 14,
+      levelTeam = this.declarer,
+      levelsBefore = [...this.levels];
     const gameWon = winner === this.declarer && atAce && partnerPlace <= 3;
     const demotion = atAce && !gameWon && this.failAce(winner, order[0]);
     if (!gameWon) this.promote(winner, delta, demotion);
-    this.result = { order, winner, partnerPlace, delta, gameWon, demotion };
+    this.result = {
+      order,
+      winner,
+      partnerPlace,
+      delta,
+      gameWon,
+      demotion,
+      levelTeam,
+      levelsBefore,
+    };
     this.scorebook = recordScore(this.scorebook, this.result, this.round);
     this.phase = gameWon ? "game-over" : "round-over";
     const outcome = gameWon

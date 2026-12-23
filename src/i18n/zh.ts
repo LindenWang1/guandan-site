@@ -38,7 +38,7 @@ const SEAT_NAMES: Record<SeatId, string> = { you: "你", right: "下家", partne
 export const zh: Copy = {
   locale: "zh",
   meta: {
-    title: "掼蛋：在浏览器里免费开打的搭档纸牌游戏",
+    title: "掼蛋：打开浏览器就能玩，完全免费",
     description: "在浏览器里和五个难度的 AI 打掼蛋，其中有一个靠自我对弈学会这门游戏的神经网络。也可以自己搭建服务器，和朋友开私人房间。",
   },
   switchLanguage: { label: "English", lang: "en", href: "/" },
@@ -48,9 +48,9 @@ export const zh: Copy = {
     sectionsLabel: "栏目",
     nav: [
       { href: "#try", label: "残局题" },
+      { href: "#hand", label: "打一局" },
       { href: "#combinations", label: "牌型" },
       { href: "#ai", label: "AI 对手" },
-      { href: "#hand", label: "打一局" },
       { href: "#together", label: "约人开局" },
     ],
     source: "GitHub 上的源代码",
@@ -59,7 +59,7 @@ export const zh: Copy = {
   },
   playMenu: {
     trigger: "开始游戏",
-    label: "游戏方式",
+    label: "更多玩法",
     practice: { label: "和 AI 练习", detail: "五个难度，从入门到专家" },
     room: { label: "搭建私人房间", detail: "部署一个免费服务器，再分享房间码" },
     source: { label: "查看源代码", detail: "规则、AI 和服务器都在 GitHub 上" },
@@ -68,7 +68,7 @@ export const zh: Copy = {
     trigger: "玩法说明",
     title: "玩法说明",
     close: "关闭玩法说明",
-    intro: "整套规则都在这一页里，剩下的边打边学就好。",
+    intro: "第一次上桌需要的规则都在这里，更细的部分边打边学就好。",
     shortcutBefore: "随时按",
     shortcutAfter: "可以再次打开。",
     items: [
@@ -78,7 +78,7 @@ export const zh: Copy = {
       },
       {
         title: "轮到你",
-        body: "出同样牌型但更大的牌，或者出炸弹，也可以选择不出。连续三家不出后清桌，最后出牌的人重新领出。",
+        body: "出同样牌型但更大的牌，或者出炸弹，也可以选择不出。其他人都不出时清桌，由最后出牌的人重新领出；如果他的牌已经出完，就由搭档接风领出。",
       },
       {
         title: "级牌与逢人配",
@@ -86,15 +86,15 @@ export const zh: Copy = {
       },
       {
         title: "升级",
-        body: "一局结束后，赢的一队升级：搭档拿到头游和二游升三级，头游加三游升两级，头游加末游升一级。打 A 时以头游加二游或头游加三游取胜，就赢下整场比赛。",
+        body: "一局结束后，赢的一队升级：搭档拿到头游和二游升三级，头游加三游升两级，头游加末游升一级。打 A 时拿到头游，并且搭档不是末游，就赢下整场比赛；三次没打过 A，要退回到 2。",
       },
       {
         title: "进贡",
-        body: "输的一方把除逢人配外最大的牌进贡给赢家，赢家再还一张 10 或以下的牌。如果输的一方握有两张大王，就可以抗贡。",
+        body: "下一局开始前，末游把除逢人配外最大的牌进贡给头游，头游再还一张 10 或以下的牌。如果对方包揽头游和二游，输的两家都要进贡。需要进贡的人手里合起来有两张大王，就可以抗贡。",
       },
     ],
     practice: "开一局练习",
-    tryHere: "先在这里试一手",
+    tryHere: "先做几道残局题",
   },
   cards: {
     name: cardName,
@@ -104,20 +104,20 @@ export const zh: Copy = {
     combo: (combo: Combo) => COMBO_NAMES[combo.kind](combo),
   },
   story: {
-    heading: "掼蛋，两人搭档的纸牌游戏",
+    heading: "掼蛋，四人两队的纸牌游戏",
     headline: "掼蛋",
     captions: [
       {
-        title: "两人搭档的纸牌游戏，在浏览器里开打",
-        body: "有空的时候，和五个难度的 AI 练几局。点一下牌堆可以洗牌，往下滚动就开始发牌。",
+        title: "约不齐人，也能打掼蛋",
+        body: "五个难度的 AI 随时陪练，免费，也不用安装。进去后点“中文”就能切换语言。",
       },
       {
-        title: "“掼蛋”，字面意思是“扔鸡蛋”",
-        body: "它起源于江苏，如今已经传到全国很多地方，公园里、手机上都能看到有人在打。",
+        title: "从江苏打到全国",
+        body: "掼蛋起源于江苏，如今很多地方的公园里、手机上，都能看到有人在打。",
       },
       {
         title: "两副牌，108 张，你手里有 27 张",
-        body: "这手牌可不小，一半的功夫在于看出藏在里面的牌型。",
+        body: "牌多，组合也多。怎么理牌、怎么配牌型，是掼蛋的一大半功夫。",
       },
       {
         title: "两队对抗，搭档就坐在你对面",
@@ -129,21 +129,20 @@ export const zh: Copy = {
       },
     ],
     seats: { you: "你", partner: "搭档", opponent: "对手" },
-    keepScrolling: "继续往下滚动",
-    skipIntro: "跳过开场，直接试一手",
-    tryFirst: "或者先在这里试一手",
+    keepScrolling: "点一下牌可以洗牌，往下滚动开始发牌",
+    tryPuzzle: "先做一道残局题",
+    tryFirst: "或者先做几道残局题热热身",
     cta: "和 AI 打一局",
   },
   hero: {
     fanLabel: "九张展开的手牌，红桃 2 作为逢人配闪着光",
-    body: "掼蛋是来自江苏的四人搭档纸牌游戏，现在可以直接在浏览器里玩。抽出十分钟，就能和五个难度的 AI 练几局。",
-    tryHere: "先在这里试一手",
+    body: "掼蛋是来自江苏的四人搭档纸牌游戏，打开浏览器就能玩。五个难度的 AI 随时陪练，免费，也不用安装。游戏默认显示英文，进去后点“中文”就能切换。",
     footnote: "免费开源，支持英文和简体中文。",
   },
   puzzle: {
-    title: "发牌之前，先试一手",
-    intro: "四个来自真实对局的小场景，每个都对应一条你每局都会用到的规则。我们现在打 2，所以红桃 2 是逢人配。",
-    progress: (hand: number, total: number) => `第 ${hand} 手，共 ${total} 手`,
+    title: "四道残局题，快速上手",
+    intro: "每道题对应一条每局都会用到的规则。现在打 2，所以红桃 2 是逢人配。",
+    progress: (hand: number, total: number) => `第 ${hand} 题，共 ${total} 题`,
     played: (name: string) => `${name} 出的牌`,
     youPlayed: "你出的牌",
     yourHand: "你的手牌",
@@ -155,12 +154,13 @@ export const zh: Copy = {
     clear: "清除",
     hint: "提示",
     play: "出牌",
-    next: "下一手",
-    again: "再玩一遍",
+    next: "下一题",
+    again: "再做一遍",
     hands: [
       {
         prompt: "River 出了一对 8，用更大的对子压过它。",
         lesson: "你必须出同样的牌型，而且要更大。用 9 加逢人配 2 也可以，不过逢人配最好留到更难的时候再用。",
+        wildLesson: "可以，逢人配能补成一对。不过你手里的一对 J 本来就能压过它，逢人配最好留到更难的时候再用。",
       },
       {
         prompt: "Lotus 出了 5 到 9 的顺子，可惜你缺一张 8。",
@@ -172,12 +172,12 @@ export const zh: Copy = {
       },
       {
         prompt: "Lotus 用四个 K 炸了回来。你的 3 看起来很小，再数一遍。",
-        lesson: "炸弹之间先比张数再比点数，所以五张 3（含逢人配）能压过四个 K。掼蛋的精髓就在这里：什么时候出手，什么时候忍住。",
+        lesson: "炸弹之间先比张数再比点数，所以五张 3（含逢人配）能压过四个 K。什么时候该出炸弹，是打好掼蛋的一大关键。",
       },
     ],
   },
   shapes: {
-    title: "十种牌型，只有一条规则",
+    title: "可以出的十种牌型",
     intro: "领出的人决定牌型。之后的人要出同样牌型且更大的牌，或者直接出炸弹。点一个牌型看看。",
     tablist: "牌型",
     items: {
@@ -202,8 +202,7 @@ export const zh: Copy = {
     intro: "一队两人都出完牌，这一局就结束。最先出完的一队升级，升几级要看搭档排第几。按出完牌的顺序，依次点选玩家。",
     seatName: (seat: SeatId) => SEAT_NAMES[seat],
     places: ["头游", "二游", "三游", "末游"],
-    stillIn: "还有手牌",
-    seatLabel: (seat: SeatId, place: string | null) => `${SEAT_NAMES[seat]}，${place ?? "还有手牌"}`,
+    seatLabel: (seat: SeatId, team: string, place: string | null) => `${SEAT_NAMES[seat]}，${team}，${place ?? "还有手牌"}`,
     prompts: ["点一下最先出完牌的人。", "第二个出完的是谁？", "第三个呢？"],
     yourTeam: "你们队",
     theirTeam: "对方",
@@ -219,7 +218,8 @@ export const zh: Copy = {
       bothPay
         ? "下一局进贡：输的两家各交出除逢人配外最大的牌，赢家各还一张 10 或以下的牌。"
         : `下一局进贡：${SEAT_NAMES[last]}把除逢人配外最大的牌进贡给${SEAT_NAMES[first]}，${SEAT_NAMES[first]}再还一张 10 或以下的牌。`,
-    skipTribute: "输的一方如果握有两张大王，就可以抗贡。",
+    skipTribute: (bothPay: boolean, last: SeatId) =>
+      bothPay ? "如果输的两家手里合起来有两张大王，就可以抗贡。" : `如果${SEAT_NAMES[last]}手里有两张大王，就可以抗贡。`,
     reset: "重新来",
     tableLabel: "四个座位，按出完牌的顺序点选",
     waiting: "有一队两人都出完牌后，这里会显示结果。",
@@ -227,7 +227,7 @@ export const zh: Copy = {
     track: "级数从 2 一直打到 A",
   },
   ai: {
-    title: "五个难度的 AI，每一档都赢得过下一档",
+    title: "五个难度的 AI，一档比一档强",
     intro: "我们让每个难度和其他难度各打 1,000 局，每副牌都交换座位再打一遍，谁也拿不到更好的牌。把鼠标移到格子上或点一下，查看对局结果。",
     levels: {
       expert: { name: "专家", summary: "规划整手牌，记住打出的每一张牌，把炸弹留到最关键的时候。" },
@@ -244,12 +244,10 @@ export const zh: Copy = {
     against: (row: string, column: string) => `${row}对${column}`,
     detailBefore: (name: string) => `是${name}在 1,000 局中的胜率，平均每局多升 `,
     detailAfter: " 级。",
-    opponentsTitle: "选个难度，坐下来打",
-    playAgainst: (name: string) => `和${name}级打一局`,
   },
   hand: {
-    title: "接手一局真牌",
-    intro: "这副牌由四个专家级 AI 发牌并打完开局。你从中途坐下，手里大约还剩十张牌，另外三家由游戏里的 AI 来打。",
+    title: "上桌打一局真牌",
+    intro: "这副牌由四个专家级 AI 发牌并打完开局。你从中途坐下，手里大约还剩十张牌。搭档和两个对手都由游戏里的 AI 来打，难度由你选。",
     levelLabel: "AI 难度",
     players: PLAYER_NAMES,
     partner: "你的搭档",
@@ -267,6 +265,8 @@ export const zh: Copy = {
     notAPlay: "这几张牌暂时还不能出。",
     ready: (combo: Combo) => `${COMBO_NAMES[combo.kind](combo)}，可以出牌。`,
     expertPasses: "换作专家级，这里会选择不出。",
+    moved: (seat: SeatId, combo: Combo | null) =>
+      combo ? `${PLAYER_NAMES[seat]} 出了“${COMBO_NAMES[combo.kind](combo)}”。` : `${PLAYER_NAMES[seat]} 不出。`,
     thinking: (seat: SeatId) => `${PLAYER_NAMES[seat]} 正在考虑。`,
     youAreOut: "你的牌出完了，接下来看搭档 Jade 的。",
     networkAgrees: "神经网络也会这样打。",
@@ -279,7 +279,7 @@ export const zh: Copy = {
   neural: {
     title: "一个自学掼蛋的神经网络",
     intro:
-      "神经网络一开始只知道规则。它给每一手合法出牌打分（包括不出），通过一遍又一遍和自己对打，学会该相信哪些分数。它现在就在这个页面上运行，看的正是你刚才打的那一局。",
+      "神经网络一开始只知道规则。它给每一手合法出牌打分（包括不出），通过一遍又一遍和自己对打，学会该相信哪些分数。它现在就在这个页面上运行，看的正是你在上面那一桌的牌。",
     diagramLabel: (move: string, levels: number) => `网络的 966 个单元在为“${move}”打分时逐层亮起，最后得到 ${signedLevels(levels)} 级`,
     movesTitle: "它怎么看你的牌",
     movesNote: "这是你在上面那桌最近一次轮到出牌时的局面。分数是网络预计你们队这一局能升多少级，负数表示它预计会输。",
@@ -297,18 +297,14 @@ export const zh: Copy = {
     loading: "正在唤醒网络",
     failed: "网络没有加载成功。",
     reload: "刷新页面",
-    trainingTitle: "训练时间",
-    runs: [
-      { name: "这个网络", detail: "在几个 CPU 核心上训练约 8 小时" },
-      { name: "DanZero（Lu 等，2022）", detail: "160 个 CPU 加一块 GPU，训练 30 天" },
-    ],
+    trainingTitle: "它是怎么训练的",
     facts: [
       { value: "120 万", label: "局自我对弈" },
       { value: "17.4 万", label: "个权重，小到可以直接在浏览器里运行" },
       { value: "56.9%", label: "对困难级的胜率" },
       { value: "3,560", label: "个决策与训练代码逐一核对" },
     ],
-    body: "它用的是深度蒙特卡洛方法，和 DanZero 研究项目一样，但算力只用了一小部分。它目前仍以每局约一级的差距输给专家级，下一步是延长训练。",
+    body: "它用的是深度蒙特卡洛方法，和 DanZero 研究项目一样。DanZero 用 160 个 CPU 加一块 GPU 训练了 30 天，而这个网络只在几个 CPU 核心上训练了大约 8 小时。它目前仍以每局约一级的差距输给专家级，下一步是延长训练。",
     link: "在 GitHub 上阅读训练记录",
   },
   together: {
@@ -330,25 +326,29 @@ export const zh: Copy = {
     features: [
       "分享 8 位房间码或邀请链接就能开局，不需要注册账号。",
       "服务器会检查每一步出牌，每位玩家只会收到自己的手牌。",
-      "掉线了？刷新页面就能回到原来的座位。",
+      "掉线了？刷新页面就能回到原来的座位。如果有人中途离开，AI 会接着替他打。",
       "还有观战链接、表情、出牌计时和实时战绩榜。",
     ],
-    lobbyAlt: "真实的在线大厅：房主坐在一个座位上，三位专家级 AI 坐满其余座位，分成两队",
+    lobbyAlt: "在线大厅：房主和一位困难级 AI 搭档在 A 队，B 队还有两个空位，上方是可以分享的房间码",
   },
   table: {
-    title: "27 张手牌，想怎么理就怎么理",
-    intro: "两副牌意味着一大手牌。按点数或花色排序，把炸弹放到最前面，或者像大多数牌友在牌桌上那样竖排理牌。动手试试。",
+    title: "牌桌已经摆好",
+    intro: "这就是完整的游戏，对局进行到一半的样子。一块笔记本屏幕装得下全部内容，手机上也有专门的布局。",
+    shotAlt: "电脑上的游戏画面：镶金边的漆面牌桌上，一手含逢人配红桃 2 的同花顺压过了五个 5，下方是 22 张手牌",
+    phoneAlt: "手机上的同一局牌，手牌分两行排在竖长的牌桌下方",
+    reviewTitle: "看看这局赢在哪、输在哪",
+    review:
+      "本局复盘会逐一对比你的每次出牌和专家级 AI 的选择。两边不一样时，它会把两种出法各模拟很多遍，告诉你哪一种更划算。",
+    reviewAlt: "本局复盘：每一次出牌都与专家级 AI 对比，并展开其中一次的牌面",
+    dailyTitle: "每日牌局，人人同一副牌",
+    daily: "每天一副牌，所有人拿到的牌都一样，对手和搭档都是专家级 AI。当天第一次打完的成绩算数，还可以复制结果和朋友比一比。",
+    detailsTitle: "需要帮忙的时候",
+    details: "提示会告诉你为什么这样出，记牌器会显示哪些点数还没出完。练习时还可以放慢 AI 的速度、换一个更强的搭档，或者悔一步牌。",
+    sorterTitle: "手牌想怎么理就怎么理",
+    sorterIntro: "两副牌，手里的牌自然多。可以按点数或花色排序，把炸弹放到最前面，或者像很多牌友那样竖排理牌。动手试试。",
     sortModes: { dealt: "原始顺序", rank: "按点数", suit: "按花色", bombs: "炸弹优先", stack: "竖排理牌" },
     sortLabel: "整理手牌",
     sorterLabel: (mode: string) => `一手 16 张牌，${mode}`,
-    languageTitle: "每位玩家都可以选自己的语言",
-    languageGroup: "牌桌语言",
-    languageNote: "你可以用中文打，搭档用英文打，坐在同一张牌桌上。",
-    detailsTitle: "让它像你自己牌桌的小细节",
-    details:
-      "卡住的时候有提示，喜欢打得快可以用键盘快捷键，另外还有牌桌主题、音效和发牌动画。练习时可以调整 AI 的出牌速度，也可以开启悔牌，撤回上一步。所有动画都会遵循你的“减少动态效果”设置。",
-    shotAlt: "一局进行中：桌上是一个含逢人配红桃 2 的四张炸弹，每个座位旁有进贡标记，21 张手牌排成一行",
-    shotCaption: "真实牌桌，对局进行中。一块笔记本屏幕就能装下全部内容，手机上也能玩。",
   },
   faq: {
     title: "第一次上桌前，大家常问的问题",
@@ -367,7 +367,7 @@ export const zh: Copy = {
       },
       {
         question: "我从没玩过，该从哪里开始？",
-        answer: "先试试本页上方的四手牌，再往下和入门级 AI 打一局。之后打开游戏里的九节课教程，剩下的自然就明白了。",
+        answer: "先做本页上方的四道残局题，接着在下面打一局。默认难度是中等，也可以换成入门。之后打开游戏里的九节课教程，剩下的自然就明白了。",
       },
       {
         question: "可以用中文玩吗？",

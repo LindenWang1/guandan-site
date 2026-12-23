@@ -5,16 +5,18 @@ import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { Copy } from "@/i18n/en";
 import { useCopy } from "@/i18n/LocaleProvider";
-import type { Card } from "@/lib/cards";
+import { type Card, isWild } from "@/lib/cards";
 import { beats, classify } from "@/lib/combos";
 import { fanPose, tossAngle } from "@/lib/fan";
 import { PUZZLE_LEVEL, PUZZLES, type Puzzle } from "@/lib/puzzles";
 import { CARD_MOVE, HandCard } from "../HandCard";
+import { OverlappingCards } from "../OverlappingCards";
 import { PlayingCard } from "../PlayingCard";
 import { Button } from "../ui/Button";
 import { FeltSurface } from "../ui/FeltSurface";
 import { Section } from "../ui/Section";
 
+type PuzzleWords = Copy["puzzle"]["hands"][number];
 type Verdict = { tone: "idle" | "weak" | "ready"; message: string };
 
 function judge(selected: Card[], table: Card[], copy: Copy["puzzle"]): Verdict {
@@ -26,23 +28,29 @@ function judge(selected: Card[], table: Card[], copy: Copy["puzzle"]): Verdict {
   return { tone: "weak", message: copy.loses(play) };
 }
 
+/** Praising a saved wild card would be odd right after you spent one, so that play has its own lesson. */
+function lessonFor(words: PuzzleWords, played: Card[]) {
+  const spentWild = played.some((card) => isWild(card, PUZZLE_LEVEL));
+  return spentWild && words.wildLesson ? words.wildLesson : words.lesson;
+}
+
 function TableCards({ cards, owner }: { cards: Card[]; owner: string }) {
   return (
-    <div className="flex flex-col items-center gap-3">
+    <div className="flex w-80 max-w-full flex-col items-center gap-3">
       <p className="text-small text-text-muted">{owner}</p>
-      <div className="flex">
+      <OverlappingCards step="[--card-step:3rem] sm:[--card-step:3.5rem]">
         {cards.map((card, index) => (
           <motion.div
             key={card.id}
             layoutId={card.id}
             transition={CARD_MOVE}
             animate={{ rotate: tossAngle(index, cards.length) }}
-            className="-ml-4 first:ml-0 drop-shadow-[0_10px_12px_oklch(0_0_0/0.35)]"
+            className="drop-shadow-[0_10px_12px_oklch(0_0_0/0.35)]"
           >
             <PlayingCard card={card} level={PUZZLE_LEVEL} />
           </motion.div>
         ))}
-      </div>
+      </OverlappingCards>
     </div>
   );
 }
@@ -100,6 +108,7 @@ export function TrickPuzzle() {
   const puzzle = PUZZLES[index];
   const words = text.hands[index];
   const state = usePuzzle(puzzle);
+  const lesson = lessonFor(words, state.selected);
   const verdict = judge(state.selected, puzzle.table, text);
   const isLast = index === PUZZLES.length - 1;
   const hand = state.solved ? puzzle.hand.filter((card) => !state.selectedIds.includes(card.id)) : puzzle.hand;
@@ -134,7 +143,7 @@ export function TrickPuzzle() {
           </div>
 
           <LayoutGroup id={`puzzle-${index}`}>
-            <div className="relative mt-8 grid min-h-[30rem] grid-rows-[auto_1fr_auto] gap-8 sm:min-h-[27rem]">
+            <div className="relative mt-8 grid min-h-[30rem] grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr_auto] gap-8 sm:min-h-[27rem]">
               <p className="text-center text-lead text-text">{words.prompt}</p>
 
               <div className="flex flex-wrap items-center justify-center gap-10">
@@ -142,8 +151,8 @@ export function TrickPuzzle() {
                 {state.solved && <TableCards cards={state.selected} owner={text.youPlayed} />}
               </div>
 
-              <div className="flex flex-col items-center gap-6">
-                <div className="flex justify-center pt-5" role="group" aria-label={text.yourHand}>
+              <div className="pt-5" role="group" aria-label={text.yourHand}>
+                <OverlappingCards step="[--card-step:2.75rem] sm:[--card-step:3.75rem]">
                   {hand.map((card, position) => (
                     <HandCard
                       key={card.id}
@@ -155,7 +164,7 @@ export function TrickPuzzle() {
                       onToggle={() => !state.solved && state.toggle(card.id)}
                     />
                   ))}
-                </div>
+                </OverlappingCards>
               </div>
             </div>
           </LayoutGroup>
@@ -163,11 +172,11 @@ export function TrickPuzzle() {
 
         <div className="min-h-28 px-4 py-5 sm:px-8">
           <p role="status" className="sr-only">
-            {state.solved ? text.playedLesson(words.lesson) : verdict.message}
+            {state.solved ? text.playedLesson(lesson) : verdict.message}
           </p>
           <AnimatePresence mode="wait" initial={false}>
             {state.solved ? (
-              <Lesson key={`lesson-${index}`} text={words.lesson} isLast={isLast} onNext={next} />
+              <Lesson key={`lesson-${index}`} text={lesson} isLast={isLast} onNext={next} />
             ) : (
               <motion.div
                 key={`controls-${index}`}

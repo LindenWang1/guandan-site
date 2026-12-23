@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 const LENIS_OPTIONS = {
   lerp: 0.085,
   wheelMultiplier: 0.9,
-  anchors: { offset: -72 },
+  anchors: true,
   allowNestedScroll: true,
   autoToggle: true,
 } as const;

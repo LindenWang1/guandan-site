@@ -13,7 +13,7 @@ import {
   useTransform,
   type ValueAnimationTransition,
 } from "motion/react";
-import { type PointerEvent, useEffect, useRef, useState } from "react";
+import { memo, type PointerEvent, useEffect, useRef, useState } from "react";
 import { HanText } from "@/i18n/HanText";
 import { useCopy } from "@/i18n/LocaleProvider";
 import { hand } from "@/lib/cards";
@@ -31,6 +31,7 @@ import { TextLink } from "../ui/TextLink";
 import { PhraseText } from "../PhraseText";
 
 const LEVEL = 2;
+const FINAL_STAGE = 4;
 const STAGE_WIDTH = 1000;
 const STAGE_HEIGHT = 680;
 
@@ -58,17 +59,20 @@ const showsFront = (rotateY: number) => {
   return turn < 90 || turn > 270 ? 1 : 0;
 };
 
-/** How far each card swings out when the resting deck is riffled by hand. */
+/** How far each card jumps when the resting ribbon is shuffled by hand: every other card up, the rest down. */
 function riffleOffset(index: number) {
   const side = index % 2 ? 1 : -1;
-  return { x: side * (70 + (index % 7) * 7), y: -(index % 5) * 5, rotate: side * (6 + (index % 3) * 3) };
+  return { x: side * 14, y: side * (52 + (index % 5) * 7), rotate: side * (8 + (index % 3) * 3) };
 }
 
 function useKicked(base: MotionValue<number>, kick: MotionValue<number>, atRest: MotionValue<number>, amount: number) {
   return useTransform(() => base.get() + kick.get() * atRest.get() * amount);
 }
 
-function StoryCard({ index, progress, kick }: { index: number; progress: MotionValue<number>; kick: MotionValue<number> }) {
+type StoryCardProps = { index: number; progress: MotionValue<number>; kick: MotionValue<number> };
+
+/** Memoized because the cards move through motion values alone; a new caption never needs to redraw them. */
+const StoryCard = memo(function StoryCard({ index, progress, kick }: StoryCardProps) {
   const times = cardTimes(index);
   const poses = cardPoses(index);
   const atRest = useTransform(progress, [0, 0.04], [1, 0]);
@@ -95,16 +99,19 @@ function StoryCard({ index, progress, kick }: { index: number; progress: MotionV
       </motion.span>
     </motion.div>
   );
-}
+});
 
 /** Cards trail the scroll slightly so wheel steps blend into one glide. */
 const STORY_SPRING = { stiffness: 140, damping: 28, mass: 0.6, restDelta: 0.0001 };
 
 const HEADER_HEIGHT = 64;
-const STAGE_BREATHING_ROOM = 48;
+const STAGE_BREATHING_ROOM = 24;
+/** The share of the screen kept for the caption below the stage. The class and the numbers must agree. */
+const CAPTION_SHARE = { narrow: 0.4, wide: 0.34 };
+const CAPTION_SHARE_CLASSES = "[--caption-share:40%] sm:[--caption-share:34%]";
 
 function stageHeightAvailable() {
-  const captionShare = window.innerWidth >= 640 ? 0.28 : 0.32;
+  const captionShare = window.innerWidth >= 640 ? CAPTION_SHARE.wide : CAPTION_SHARE.narrow;
   return window.innerHeight * (1 - captionShare) - HEADER_HEIGHT - STAGE_BREATHING_ROOM;
 }
 
@@ -147,9 +154,9 @@ function TableLayer({ progress }: { progress: MotionValue<number> }) {
   const { seats: names } = useCopy().story;
   const seats = [
     { label: names.you, className: "left-1/2 top-[calc(50%+318px)] -translate-x-1/2" },
-    { label: names.partner, className: "left-1/2 top-[calc(50%-400px)] -translate-x-1/2" },
-    { label: names.opponent, className: "right-[calc(50%+470px)] top-1/2 -translate-y-1/2" },
-    { label: names.opponent, className: "left-[calc(50%+470px)] top-1/2 -translate-y-1/2" },
+    { label: names.partner, className: "left-1/2 top-[calc(50%-400px)] -translate-x-1/2 max-sm:top-[calc(50%-440px)]" },
+    { label: names.opponent, className: "right-[calc(50%+470px)] top-1/2 -translate-y-1/2 max-sm:right-auto max-sm:left-[calc(50%-490px)] max-sm:top-[calc(50%-270px)]" },
+    { label: names.opponent, className: "left-[calc(50%+470px)] top-1/2 -translate-y-1/2 max-sm:right-[calc(50%-490px)] max-sm:left-auto max-sm:top-[calc(50%-270px)]" },
   ];
   return (
     <motion.div style={{ opacity }} className="pointer-events-none absolute inset-0">
@@ -157,7 +164,7 @@ function TableLayer({ progress }: { progress: MotionValue<number> }) {
         <div className="felt-weave absolute inset-0 rounded-[50%]" />
       </div>
       {seats.map((seat, index) => (
-        <span key={`${seat.label}-${index}`} className={`absolute rounded-full bg-page/70 px-5 py-2 text-3xl font-medium text-text ${seat.className}`}>
+        <span key={`${seat.label}-${index}`} className={`absolute rounded-full bg-page/70 px-5 py-2 text-3xl font-medium text-text max-sm:text-5xl ${seat.className}`}>
           {seat.label}
         </span>
       ))}
@@ -215,7 +222,7 @@ function Stage({ progress, scale, canShuffle }: { progress: MotionValue<number>;
       onPointerMove={track}
       onPointerLeave={reset}
       onClick={riffle}
-      className={`absolute inset-x-0 top-16 bottom-[32%] flex items-center justify-center sm:bottom-[28%] ${canShuffle ? "cursor-pointer" : ""}`}
+      className={`absolute inset-x-0 top-16 bottom-(--caption-share) flex items-center justify-center ${canShuffle ? "cursor-pointer" : ""}`}
     >
       <div style={{ width: STAGE_WIDTH, height: STAGE_HEIGHT, transform: `scale(${scale})` }} className="relative shrink-0 [perspective:1800px]">
         <Headline progress={progress} />
@@ -235,7 +242,7 @@ function CaptionPanel({ stage }: { stage: number }) {
   const { story, locale } = useCopy();
   const caption = story.captions[stage];
   return (
-    <div className="absolute inset-x-0 bottom-0 flex h-[32%] items-start justify-center px-5 sm:h-[28%]">
+    <div className="absolute inset-x-0 bottom-0 flex h-(--caption-share) items-start justify-center px-5">
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={stage}
@@ -243,12 +250,12 @@ function CaptionPanel({ stage }: { stage: number }) {
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           exit={{ opacity: 0, y: -12, filter: "blur(4px)", transition: { duration: 0.15 } }}
           transition={{ duration: 0.3, ease: "easeOut" }}
-          className="flex max-w-2xl flex-col items-center text-center"
+          className="flex max-w-3xl flex-col items-center text-center"
         >
-          <p className="font-display text-heading font-semibold text-text">
+          <p aria-hidden="true" className="font-display text-heading font-semibold text-text">
             {locale === "zh" ? <PhraseText text={caption.title} /> : <HanText text={caption.title} />}
           </p>
-          <p className="prose-measure mt-3 text-body text-text-muted sm:text-lead">{caption.body}</p>
+          <p aria-hidden="true" className="prose-measure mt-3 text-body max-[22rem]:[@media(max-height:44rem)]:hidden text-text-muted sm:text-lead">{caption.body}</p>
           <CaptionActions stage={stage} />
         </motion.div>
       </AnimatePresence>
@@ -256,20 +263,30 @@ function CaptionPanel({ stage }: { stage: number }) {
   );
 }
 
+function OpeningActions() {
+  const { story } = useCopy();
+  return (
+    <>
+      <div className="mt-5 flex flex-wrap items-center justify-center gap-2 sm:mt-6 sm:gap-3">
+        <LinkButton href={PLAY_URL} variant="primary" className="sm:min-h-12 sm:px-6 sm:text-body">
+          {story.cta}
+        </LinkButton>
+        <LinkButton href="#try" variant="secondary" className="sm:min-h-12 sm:px-6 sm:text-body">
+          {story.tryPuzzle}
+        </LinkButton>
+      </div>
+      <p aria-hidden="true" className="mt-4 flex items-center gap-2 text-small text-text-faint [@media(max-height:44rem)]:hidden">
+        <ArrowDownIcon size={16} className="motion-safe:animate-bounce" />
+        {story.keepScrolling}
+      </p>
+    </>
+  );
+}
+
 function CaptionActions({ stage }: { stage: number }) {
   const { story } = useCopy();
-  if (stage === 0) {
-    return (
-      <span className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-        <span className="flex items-center gap-2 text-small text-text-faint">
-          <ArrowDownIcon size={16} className="motion-safe:animate-bounce" aria-hidden="true" />
-          {story.keepScrolling}
-        </span>
-        <TextLink href="#try">{story.skipIntro}</TextLink>
-      </span>
-    );
-  }
-  if (stage !== story.captions.length - 1) return null;
+  if (stage === 0) return <OpeningActions />;
+  if (stage !== FINAL_STAGE) return null;
   return (
     <TextLink href="#try" className="mt-5">
       {story.tryFirst}
@@ -282,7 +299,7 @@ function FramedCta({ visible }: { visible: boolean }) {
   const { story } = useCopy();
   const roomy = useMediaQuery("(min-width: 640px)");
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-16 bottom-[32%] flex items-center justify-center sm:bottom-[28%]">
+    <div className="pointer-events-none absolute inset-x-0 top-16 bottom-(--caption-share) flex items-center justify-center">
       <AnimatePresence>
         {visible && (
           <motion.div
@@ -311,8 +328,6 @@ function StoryProgress({ progress }: { progress: MotionValue<number> }) {
   );
 }
 
-const FINAL_STAGE = 4;
-
 export function DeckStory() {
   const { story } = useCopy();
   const sectionRef = useRef<HTMLElement>(null);
@@ -329,7 +344,7 @@ export function DeckStory() {
   }, [scrollYProgress]);
 
   return (
-    <section id="top" ref={sectionRef} aria-labelledby="hero-heading" className="relative h-[560vh]">
+    <section id="top" ref={sectionRef} aria-labelledby="hero-heading" className="relative h-[340vh] motion-reduce:h-dvh">
       <h1 id="hero-heading" className="sr-only">
         {story.heading}
       </h1>
@@ -340,15 +355,13 @@ export function DeckStory() {
           </p>
         ))}
       </div>
-      <div className="lacquer sticky top-0 h-dvh overflow-hidden">
+      <div className={`lacquer sticky top-0 h-dvh overflow-hidden ${CAPTION_SHARE_CLASSES}`}>
         <LacquerSwirl opacity={swirlOpacity} />
         <div className="lacquer-sheen absolute inset-0" aria-hidden="true" />
         <StoryProgress progress={scrollYProgress} />
         <Stage progress={scrollYProgress} scale={scale} canShuffle={stage === 0} />
         <FramedCta visible={stage === FINAL_STAGE} />
-        <div aria-hidden={stage !== FINAL_STAGE} className="contents">
-          <CaptionPanel stage={stage} />
-        </div>
+        <CaptionPanel stage={stage} />
       </div>
     </section>
   );

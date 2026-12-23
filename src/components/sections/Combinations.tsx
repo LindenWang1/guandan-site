@@ -5,6 +5,7 @@ import { useRef, useState, type KeyboardEvent } from "react";
 import type { Copy } from "@/i18n/en";
 import { useCopy } from "@/i18n/LocaleProvider";
 import { hand } from "@/lib/cards";
+import { OverlappingCards } from "../OverlappingCards";
 import { PlayingCard } from "../PlayingCard";
 import { TiltCard } from "../TiltCard";
 import { FeltSurface } from "../ui/FeltSurface";
@@ -13,6 +14,7 @@ import { Section } from "../ui/Section";
 const LEVEL = 2;
 /** Shapes this short get larger cards, so a single still fills the table. */
 const FEW_CARDS = 3;
+const cardStep = (count: number) => (count <= FEW_CARDS ? "[--card-step:5.5rem] sm:[--card-step:9rem]" : "[--card-step:4.5rem] sm:[--card-step:6rem]");
 
 type ShapeId = keyof Copy["shapes"]["items"];
 
@@ -142,20 +144,21 @@ export function Combinations() {
         >
           <div className="relative flex min-h-60 items-center justify-center">
             <AnimatePresence mode="popLayout" initial={false}>
-              <motion.div key={shape.id} className="flex" exit={{ opacity: 0, transition: { duration: 0.12 } }}>
+              <motion.div key={shape.id} className="w-full" exit={{ opacity: 0, transition: { duration: 0.12 } }}>
+                <OverlappingCards step={cardStep(cards.length)}>
                 {cards.map((card, index) => (
                   <motion.div
                     key={card.id}
                     initial={{ opacity: 0, y: 16, rotate: -4 }}
                     animate={{ opacity: 1, y: 0, rotate: (index - (cards.length - 1) / 2) * 3 }}
                     transition={{ type: "spring", duration: 0.35, bounce: 0, delay: index * 0.035 }}
-                    className="-ml-6 first:ml-0 sm:-ml-4"
                   >
                     <TiltCard>
                       <PlayingCard card={card} level={LEVEL} size={cards.length <= FEW_CARDS ? "xl" : "lg"} />
                     </TiltCard>
                   </motion.div>
                 ))}
+                </OverlappingCards>
               </motion.div>
             </AnimatePresence>
           </div>

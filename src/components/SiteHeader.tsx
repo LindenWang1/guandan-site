@@ -25,9 +25,9 @@ export function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-3 sm:gap-6 sm:px-8">
         <a href="#top" onClick={tapSeal} className="flex shrink-0 items-center gap-2.5 rounded-control font-display text-lead font-semibold">
           <Seal characters="掼" size={30} />
-          <span className="max-[22rem]:sr-only">{header.brand}</span>
+          <span className="max-[23rem]:sr-only">{header.brand}</span>
         </a>
-        <nav aria-label={header.sectionsLabel} className="ml-auto hidden lg:block">
+        <nav aria-label={header.sectionsLabel} className="ml-auto hidden xl:block">
           <ul className="flex items-center gap-1">
             {header.nav.map((item) => (
               <li key={item.href}>
@@ -41,10 +41,10 @@ export function SiteHeader() {
             ))}
           </ul>
         </nav>
-        <div className="ml-auto flex items-center gap-1 sm:gap-2 lg:ml-0">
+        <div className="ml-auto flex items-center gap-1 sm:gap-2 xl:ml-0">
           <LanguageSwitch className="max-md:hidden" />
           <RulesDrawer />
-          <LinkButton href={REPO_URL} variant="ghost" size="icon" aria-label={header.source} className="max-lg:hidden">
+          <LinkButton href={REPO_URL} variant="ghost" size="icon" aria-label={header.source} className="max-xl:hidden">
             <GithubLogoIcon size={20} weight="regular" className="shrink-0" aria-hidden="true" />
           </LinkButton>
           <MobileNav />

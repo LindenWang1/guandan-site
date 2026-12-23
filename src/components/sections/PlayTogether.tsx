@@ -36,7 +36,7 @@ function OpenSeat({ seat, onAdd }: { seat: Seat; onAdd: () => void }) {
     <button
       type="button"
       onClick={onAdd}
-      className="flex size-full flex-col items-center justify-center gap-1 rounded-control bg-page/35 text-small text-text-muted shadow-ring transition-colors duration-150 hover:bg-page/55 hover:text-text"
+      className="flex size-full flex-col items-center justify-center gap-1 rounded-control bg-page/35 px-1 text-caption sm:text-small text-text-muted shadow-ring transition-colors duration-150 hover:bg-page/55 hover:text-text"
     >
       <PlusIcon size={18} aria-hidden="true" />
       {together.addAi(together.seats[seat.id])}
@@ -88,11 +88,11 @@ function RoomTable() {
           {ROOM_CODE.slice(4)}
         </p>
       </div>
-      <FeltSurface className="mt-5 grid aspect-[4/3] grid-cols-3 grid-rows-3 gap-2 rounded-panel p-3 sm:gap-3 sm:p-4">
+      <FeltSurface className="mt-5 grid grid-cols-3 auto-rows-[minmax(6.5rem,auto)] gap-2 rounded-panel p-3 sm:auto-rows-[minmax(7.5rem,auto)] sm:gap-3 sm:p-4">
         {SEATS.map((seat) => {
           const level = occupants[seat.id];
           return (
-            <div key={seat.id} className={`relative ${seat.position} min-h-24`}>
+            <div key={seat.id} className={`relative ${seat.position}`}>
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.div
                   key={level ?? "open"}
@@ -112,7 +112,7 @@ function RoomTable() {
             </div>
           );
         })}
-        <div className="relative col-start-2 row-start-3 flex flex-col items-center justify-center gap-1 rounded-control bg-text text-page">
+        <div className="relative col-start-2 row-start-3 flex flex-col items-center justify-center gap-1 rounded-control bg-text px-1 text-center text-page">
           <UserIcon size={22} weight="bold" aria-hidden="true" />
           <span className="text-small font-semibold">{together.host}</span>
         </div>
@@ -128,7 +128,7 @@ function RoomTable() {
 }
 
 export function PlayTogether() {
-  const { together } = useCopy();
+  const { together, locale } = useCopy();
   return (
     <Section
       id="together"
@@ -150,10 +150,10 @@ export function PlayTogether() {
             ))}
           </ul>
           <Image
-            src="/shots/v3-online-lobby-ai.png"
+            src={`/shots/lobby-${locale}.webp`}
             alt={together.lobbyAlt}
-            width={1280}
-            height={860}
+            width={1834}
+            height={1392}
             sizes="(min-width: 1024px) 560px, 100vw"
             className="h-auto w-full rounded-panel shadow-ring"
           />

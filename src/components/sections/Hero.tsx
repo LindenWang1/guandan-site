@@ -94,7 +94,7 @@ export function Hero() {
       id="top"
       aria-labelledby="hero-heading"
       onPointerMove={reduceMotion ? undefined : track}
-      className="lacquer relative isolate overflow-hidden px-5 pt-32 pb-20 sm:px-8 md:pt-40"
+      className="lacquer relative isolate min-h-dvh overflow-hidden px-5 pt-32 pb-20 sm:px-8 md:pt-40"
     >
       <div className="lacquer-sheen absolute inset-0 -z-10" aria-hidden="true" />
       <div className="mx-auto max-w-6xl">
@@ -131,7 +131,7 @@ export function Hero() {
               {story.cta}
             </LinkButton>
             <LinkButton href="#try" variant="secondary" size="lg">
-              {hero.tryHere}
+              {story.tryPuzzle}
               <ArrowDownIcon size={18} weight="bold" aria-hidden="true" />
             </LinkButton>
           </div>

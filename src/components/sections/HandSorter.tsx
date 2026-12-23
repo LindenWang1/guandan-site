@@ -6,6 +6,7 @@ import { useCopy } from "@/i18n/LocaleProvider";
 import { type Card, byLevelOrder, bySuit, hand, levelPower } from "@/lib/cards";
 import { FeltSurface } from "../ui/FeltSurface";
 import { ToggleButton } from "../ui/ToggleButton";
+import { OverlappingCards } from "../OverlappingCards";
 import { PlayingCard } from "../PlayingCard";
 
 const LEVEL = 2;
@@ -43,31 +44,38 @@ function stacks(cards: Card[]) {
 
 const MOVE = { type: "spring", duration: 0.5, bounce: 0 } as const;
 
+const STEP = "[--card-step:3.75rem]";
+const COLUMN_STEP = "[--card-step:2.5rem] sm:[--card-step:4.5rem]";
+
+function SortedCard({ card, className = "" }: { card: Card; className?: string }) {
+  return (
+    <motion.div layout layoutId={card.id} transition={MOVE} className={className}>
+      <PlayingCard card={card} level={LEVEL} size="stack" />
+    </motion.div>
+  );
+}
+
 function Row({ cards }: { cards: Card[] }) {
   return (
-    <div className="flex justify-center pt-6">
+    <OverlappingCards step={STEP}>
       {cards.map((card) => (
-        <motion.div key={card.id} layout layoutId={card.id} transition={MOVE} className="-ml-12 first:ml-0 sm:-ml-7">
-          <PlayingCard card={card} level={LEVEL} />
-        </motion.div>
+        <SortedCard key={card.id} card={card} />
       ))}
-    </div>
+    </OverlappingCards>
   );
 }
 
 function Stacks({ cards }: { cards: Card[] }) {
   return (
-    <div className="flex items-end justify-center gap-1 pt-6 sm:gap-2">
+    <OverlappingCards step={COLUMN_STEP} className="items-end">
       {stacks(cards).map((column) => (
         <div key={column[0].rank} className="flex flex-col">
           {column.map((card) => (
-            <motion.div key={card.id} layout layoutId={card.id} transition={MOVE} className="-mt-8 first:mt-0 sm:-mt-16">
-              <PlayingCard card={card} level={LEVEL} size="stack" />
-            </motion.div>
+            <SortedCard key={card.id} card={card} className="-mt-8 first:mt-0 sm:-mt-16" />
           ))}
         </div>
       ))}
-    </div>
+    </OverlappingCards>
   );
 }
 
@@ -76,7 +84,7 @@ export function HandSorter() {
   const [mode, setMode] = useState<SortMode>("dealt");
   return (
     <div className="panel overflow-hidden p-2">
-      <FeltSurface className="flex min-h-72 items-end justify-center rounded-panel-inner px-2 pb-8 sm:px-4">
+      <FeltSurface className="flex min-h-72 items-end justify-center rounded-panel-inner px-3 pt-6 pb-8 sm:px-6">
         <div className="relative w-full" role="img" aria-label={table.sorterLabel(table.sortModes[mode])}>
           <LayoutGroup id="sorter">{mode === "stack" ? <Stacks cards={DEALT} /> : <Row cards={SORTERS[mode](DEALT)} />}</LayoutGroup>
         </div>

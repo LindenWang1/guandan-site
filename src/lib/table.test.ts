@@ -109,6 +109,38 @@ describe("a hand at the table", () => {
     vi.useRealTimers();
   });
 
+  it("picks a saved hand up exactly where it was left", async () => {
+    vi.useFakeTimers();
+    const session = new TableSession(10);
+    session.dealNext();
+    for (let turn = 0; turn < 2; turn += 1) {
+      const cards = session.suggest();
+      if (cards.length > 0) session.play(cards);
+      else session.pass();
+      await vi.runAllTimersAsync();
+    }
+    const resumed = new TableSession(10);
+    resumed.resume(JSON.parse(JSON.stringify(session.save())));
+    const { deal, hand, cardCounts, leader, turn, opponent, lastMove, actions } = session.getView();
+    expect(resumed.getView()).toMatchObject({ deal, hand, cardCounts, leader, turn, opponent, lastMove, actions });
+    vi.useRealTimers();
+  });
+
+  it("lets the AI finish its turn after a hand is resumed", async () => {
+    vi.useFakeTimers();
+    const session = new TableSession(10);
+    const cards = session.suggest();
+    if (cards.length > 0) session.play(cards);
+    else session.pass();
+    session.stop();
+    const resumed = new TableSession(10);
+    resumed.resume(session.save());
+    expect(resumed.getView().turn).not.toBe("you");
+    await vi.runAllTimersAsync();
+    expect(resumed.getView().over || resumed.getView().turn === "you").toBe(true);
+    vi.useRealTimers();
+  });
+
   it("suggests the move Expert would make", () => {
     const session = new TableSession();
     const move = chooseAI(sitDownAt(0), 0, "expert");

@@ -33,19 +33,19 @@ function shownOrder(order: SeatId[], outcome: Outcome | null) {
 
 function SeatButton({ seat, place, onTap, disabled }: { seat: SeatId; place: string | null; onTap: () => void; disabled: boolean }) {
   const { climb } = useCopy();
-  const yours = teamOf(seat) === "yours";
+  const team = teamOf(seat) === "yours" ? climb.yourTeam : climb.theirTeam;
   return (
     <button
       type="button"
       onClick={onTap}
-      disabled={disabled}
-      aria-label={climb.seatLabel(seat, place)}
-      className={`flex size-full min-h-20 flex-col items-center justify-center gap-1 rounded-control px-2 shadow-ring transition-colors duration-150 disabled:cursor-default ${
-        place ? "bg-surface-raised" : "bg-page/35 enabled:hover:bg-page/60"
+      aria-disabled={disabled}
+      aria-label={climb.seatLabel(seat, team, place)}
+      className={`flex size-full min-h-20 flex-col items-center justify-center gap-1 rounded-control px-2 shadow-ring transition-colors duration-150 ${disabled ? "cursor-default" : "hover:bg-page/60"} ${
+        place ? "bg-surface-raised" : "bg-page/35"
       }`}
     >
       <span className="text-small font-semibold text-text">{climb.seatName(seat)}</span>
-      <span className="text-caption text-text-faint">{yours ? climb.yourTeam : climb.theirTeam}</span>
+      <span className="text-caption text-text-faint">{team}</span>
       <AnimatePresence initial={false}>
         {place && (
           <motion.span
@@ -134,7 +134,7 @@ function ResultPanel({ outcome, canReset, onReset }: { outcome: Outcome | null; 
         {outcome && (
           <motion.div {...FADE}>
             <p className="text-small text-text">{climb.tribute(outcome.bothPay, outcome.first, outcome.last)}</p>
-            <p className="mt-1 text-caption text-text-faint">{climb.skipTribute}</p>
+            <p className="mt-1 text-caption text-text-faint">{climb.skipTribute(outcome.bothPay, outcome.last)}</p>
           </motion.div>
         )}
       </div>

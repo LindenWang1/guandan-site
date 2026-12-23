@@ -60,9 +60,9 @@ export const en = {
     sectionsLabel: "Sections",
     nav: [
       { href: "#try", label: "Puzzles" },
+      { href: "#hand", label: "Play a hand" },
       { href: "#combinations", label: "Combinations" },
       { href: "#ai", label: "The AI" },
-      { href: "#hand", label: "Play a hand" },
       { href: "#together", label: "Play together" },
     ],
     source: "Source code on GitHub",
@@ -71,7 +71,7 @@ export const en = {
   },
   playMenu: {
     trigger: "Play now",
-    label: "Ways to play",
+    label: "More ways to play",
     practice: { label: "Practice against the AI", detail: "Five levels, from Beginner to Expert" },
     room: { label: "Host private rooms", detail: "Run your own free server, then share a code" },
     source: { label: "Read the source", detail: "Rules, AI and server on GitHub" },
@@ -80,7 +80,7 @@ export const en = {
     trigger: "How to play",
     title: "How to play",
     close: "Close how to play",
-    intro: "Here’s the whole game on one page, and you’ll pick up the rest by playing.",
+    intro: "These are the rules you need for a first game, and you’ll pick up the finer points by playing.",
     shortcutBefore: "Press",
     shortcutAfter: "anywhere to open this again.",
     items: [
@@ -90,7 +90,7 @@ export const en = {
       },
       {
         title: "Your turn",
-        body: "Beat the cards on the table with the same shape, only higher, play a bomb, or pass. After three passes in a row the table clears and the last player to play leads again.",
+        body: "Beat the cards on the table with the same shape, only higher, play a bomb, or pass. Once everyone else passes, the table clears and the last player to play leads again. If that player has run out of cards, their partner leads.",
       },
       {
         title: "Levels and wild cards",
@@ -98,15 +98,15 @@ export const en = {
       },
       {
         title: "Climbing",
-        body: "When a hand ends, the winning team moves up: three levels if partners finish first and second, two for first and third, one for first and fourth. Win at Ace with a first-and-second or first-and-third finish to take the match.",
+        body: "When a hand ends, the winning team moves up: three levels if partners finish first and second, two for first and third, one for first and fourth. To take the match you have to win at Ace with your partner finishing second or third, and a team that misses three times goes back to 2.",
       },
       {
         title: "Tribute",
-        body: "The losers of a hand give their highest card that isn’t wild to the winners, who hand back a card of 10 or lower. Holding both Big Jokers lets the losing side skip tribute.",
+        body: "Before the next hand, last place gives the winner their highest card that isn’t wild and gets back a card of 10 or lower. If one team took first and second, both losers pay. Tribute is skipped when the players who owe it hold both Big Jokers.",
       },
     ],
     practice: "Play a practice game",
-    tryHere: "Try a hand here",
+    tryHere: "Try the puzzles",
   },
   cards: {
     name: cardName,
@@ -121,7 +121,7 @@ export const en = {
     captions: [
       {
         title: "The partnership card game, dealt in your browser",
-        body: "Practice against five levels of AI whenever you have ten minutes. Tap the deck to shuffle it, or scroll to deal.",
+        body: "Four players, two teams, two decks. Practice against five levels of AI for free, with nothing to install.",
       },
       {
         title: "掼蛋 reads, literally, as “throw eggs”",
@@ -141,22 +141,21 @@ export const en = {
       },
     ],
     seats: { you: "You", partner: "Partner", opponent: "Opponent" },
-    keepScrolling: "Keep scrolling",
-    skipIntro: "Skip to the first hand",
-    tryFirst: "Or try a hand right here first",
+    keepScrolling: "Tap the cards to shuffle, or scroll to deal",
+    tryPuzzle: "Try a quick puzzle",
+    tryFirst: "Or warm up with a puzzle first",
     cta: "Play against the AI",
   },
   hero: {
     fanLabel: "A fanned hand of nine cards with the two of hearts glowing as the wild card",
-    body: "Guandan is the four-player partnership card game from Jiangsu, and now it’s in your browser. Practice against five levels of AI whenever you have a spare ten minutes.",
-    tryHere: "Try a hand right here",
+    body: "Guandan is the four-player partnership card game from Jiangsu, and now it’s in your browser. Practice against five levels of AI for free, with nothing to install.",
     footnote: "It’s free and open source, and plays in English or 简体中文.",
   },
   puzzle: {
-    title: "Try a hand before you deal one",
+    title: "Learn it in four quick puzzles",
     intro:
-      "Four quick spots from a real game. Each one teaches a rule you’ll lean on every hand. We’re playing at level 2, so the two of hearts is wild.",
-    progress: (hand: number, total: number) => `Hand ${hand} of ${total}`,
+      "Each one is built around a rule you’ll use in every hand. We’re playing at level 2, so the two of hearts is wild.",
+    progress: (hand: number, total: number) => `Puzzle ${hand} of ${total}`,
     played: (name: string) => `${name} played`,
     youPlayed: "You played",
     yourHand: "Your hand",
@@ -168,13 +167,15 @@ export const en = {
     clear: "Clear",
     hint: "Hint",
     play: "Play cards",
-    next: "Next hand",
-    again: "Play these again",
+    next: "Next puzzle",
+    again: "Start again",
     hands: [
       {
         prompt: "River led a pair of 8s. Beat it with a higher pair.",
         lesson:
           "You have to answer with the same shape, only higher. Your 9 plus the wild two would also have worked, but wild cards are worth saving for harder spots.",
+        wildLesson:
+          "That beats it, because a wild card can fill in for the other half of a pair. Your two jacks would have won without it, though, and wild cards are worth saving for harder spots.",
       },
       {
         prompt: "Lotus played a straight from 5 to 9. You’re missing an 8, though.",
@@ -189,12 +190,12 @@ export const en = {
       {
         prompt: "Lotus answered with four kings. Your threes look small, but count them again.",
         lesson:
-          "Between bombs, more cards beats a higher rank, so five threes (with the wild) beat four kings. That’s the whole puzzle of Guandan: when to spend your power and when to wait.",
+          "Between bombs, more cards beats a higher rank, so five threes (with the wild) beat four kings. Choosing when to spend a bomb is a big part of playing well.",
       },
     ],
   },
   shapes: {
-    title: "Ten shapes to learn, and only one rule",
+    title: "The ten shapes you can play",
     intro:
       "Whoever leads picks the shape. Everyone after has to play the same shape, only higher, or drop a bomb. Pick a shape to see it.",
     tablist: "Combinations",
@@ -246,8 +247,7 @@ export const en = {
       "A hand ends once both players on one team are out of cards. The team that went out first climbs, and how far depends on where the partner finishes. Tap the players in the order they go out.",
     seatName: (seat: SeatId) => SEAT_NAMES[seat],
     places: ["1st", "2nd", "3rd", "4th"],
-    stillIn: "still holding cards",
-    seatLabel: (seat: SeatId, place: string | null) => `${SEAT_NAMES[seat]}, ${place ?? "still holding cards"}`,
+    seatLabel: (seat: SeatId, team: string, place: string | null) => `${SEAT_NAMES[seat]}, ${team}, ${place ?? "still holding cards"}`,
     prompts: ["Tap whoever goes out first.", "Who goes out second?", "And who’s third?"],
     yourTeam: "Your team",
     theirTeam: "Their team",
@@ -264,7 +264,10 @@ export const en = {
       bothPay
         ? "Tribute next hand: both losers hand over their highest card that isn’t wild, and each gets back a card of 10 or lower."
         : `Tribute next hand: ${SEAT_POSSESSIVES[last]} highest card that isn’t wild goes to ${SEAT_OBJECTS[first]}, and a card of 10 or lower comes back.`,
-    skipTribute: "Holding both Big Jokers lets the losing side skip tribute.",
+    skipTribute: (bothPay: boolean, last: SeatId) =>
+      bothPay
+        ? "If the two losers hold both Big Jokers between them, there’s no tribute."
+        : `If ${SEAT_OBJECTS[last]} ${last === "you" ? "hold" : "holds"} both Big Jokers, there’s no tribute.`,
     reset: "Start over",
     tableLabel: "The four seats, in finishing order",
     waiting: "The result shows up here once one team is out.",
@@ -272,7 +275,7 @@ export const en = {
     track: "Levels run from 2 up to Ace",
   },
   ai: {
-    title: "Five AI players, and every one beats the one below it",
+    title: "Five AI levels, each stronger than the last",
     intro:
       "We put each level against every other for 1,000 hands, replaying every deal with the teams swapped so nobody gets luckier cards. Hover or tap a square to see a matchup.",
     levels: {
@@ -293,13 +296,11 @@ export const en = {
     against: (row: string, column: string) => `${row} against ${column}`,
     detailBefore: (name: string) => `of 1,000 hands won by ${name}, climbing `,
     detailAfter: " more levels per hand on average.",
-    opponentsTitle: "Pick a level and sit down",
-    playAgainst: (name: string) => `Play ${name} below`,
   },
   hand: {
-    title: "Take over a real hand",
+    title: "Now play a real hand",
     intro:
-      "Four Expert players dealt these cards and played the opening. You step into the front seat with about ten cards left, and the game’s own AI plays the other three.",
+      "Four Expert players dealt these cards and played the opening. You step into the front seat with about ten cards left, and the game’s own AI plays your partner and both opponents at the level you pick.",
     levelLabel: "AI level",
     players: PLAYER_NAMES,
     partner: "Your partner",
@@ -317,6 +318,8 @@ export const en = {
     notAPlay: "Those cards don’t work here yet.",
     ready: (combo: Combo) => `${COMBO_NAMES[combo.kind](combo)}, ready to play.`,
     expertPasses: "Expert would pass here.",
+    moved: (seat: SeatId, combo: Combo | null) =>
+      combo ? `${PLAYER_NAMES[seat]} played ${comboPhrase(combo)}.` : `${PLAYER_NAMES[seat]} passed.`,
     thinking: (seat: SeatId) => `${PLAYER_NAMES[seat]} is choosing.`,
     youAreOut: "You’re out of cards. Jade plays on for the team.",
     networkAgrees: "The neural network would have made the same move.",
@@ -330,7 +333,7 @@ export const en = {
   neural: {
     title: "A network that taught itself Guandan",
     intro:
-      "Neural started out knowing only the rules. It scores every legal move, passing included, and learned which scores to trust by playing itself over and over. It’s running on this page right now, reading the hand you just played.",
+      "Neural started out knowing only the rules. It scores every legal move, passing included, and learned which scores to trust by playing itself over and over. It’s running on this page right now, reading your turn at the table above.",
     diagramLabel: (move: string, levels: number) =>
       `The network’s 966 units lighting up as it scores ${move}, ending at ${signedLevels(levels)} levels`,
     movesTitle: "What it makes of your cards",
@@ -350,18 +353,14 @@ export const en = {
     loading: "Waking up the network",
     failed: "The network didn’t load.",
     reload: "Reload the page",
-    trainingTitle: "Training time",
-    runs: [
-      { name: "This network", detail: "about 8 hours on a few CPU cores" },
-      { name: "DanZero (Lu et al., 2022)", detail: "30 days on 160 CPUs and a GPU" },
-    ],
+    trainingTitle: "How it was trained",
     facts: [
       { value: "1.2 million", label: "hands of self-play" },
       { value: "174,000", label: "weights, small enough to run in your browser" },
       { value: "56.9%", label: "of hands won against Hard" },
       { value: "3,560", label: "decisions cross-checked against the training code" },
     ],
-    body: "It uses Deep Monte Carlo, the same method as the DanZero research project, on a tiny fraction of the compute. It still loses to Expert by about a level per hand, and the next step is training it longer.",
+    body: "It uses Deep Monte Carlo, the same method as the DanZero research project. DanZero trained for 30 days on 160 CPUs and a GPU, while this network took about 8 hours on a few CPU cores. It still loses to Expert by about a level per hand, and the next step is training it longer.",
     link: "Read the training write-up on GitHub",
   },
   together: {
@@ -385,28 +384,34 @@ export const en = {
     features: [
       "Share an 8-character code or an invite link, no accounts needed.",
       "The server checks every move, and each player only ever receives their own hand.",
-      "Lost your connection? Reloading drops you right back in your seat.",
+      "Lost your connection? Reloading drops you right back in your seat, and if someone leaves for good, an AI plays on in their place.",
       "Spectator links, emotes, a turn timer and a running scoreboard come along too.",
     ],
     lobbyAlt:
-      "The real online lobby: the host in one seat and three Expert AI players filling the rest, split into two teams",
+      "The online lobby: the host and a Hard AI partner on Team A, two open seats on Team B, and a room code to share",
   },
   table: {
-    title: "Twenty-seven cards, arranged the way you like them",
-    intro:
-      "Two decks means a big hand. Sort it by rank or suit, pull your bombs to the front, or stack it by rank the way most players do at a real table. Give it a try.",
+    title: "The table waiting for you",
+    intro: "This is the full game, mid-hand. Everything fits on one laptop screen, and the same table folds down to fit your phone.",
+    shotAlt:
+      "The game on a laptop: a lacquer table with a carved gold rim, a straight flush with a wild two of hearts beating five 5s, and a hand of 22 cards along the bottom",
+    phoneAlt: "The same hand on a phone, with the cards in two rows below a tall table",
+    reviewTitle: "See which turns decided a hand",
+    review:
+      "Hand Review goes back over a finished hand and compares each of your turns with what Expert would have done. Where you differed, it plays both choices out many times and tells you which one was worth more.",
+    reviewAlt: "Hand Review: every turn of a finished hand marked against Expert, with one turn laid out card by card",
+    dailyTitle: "One deal a day, the same for everyone",
+    daily:
+      "Today’s Deal gives every player the same cards against three Expert AIs. Your first finish of the day is the one that counts, and you can copy the result to compare with a friend.",
+    detailsTitle: "Help when you want it",
+    details:
+      "Hints explain why a move is a good idea, and a card counter shows which ranks are still out. In practice you can slow the AI down, pick a stronger partner or take back your last move.",
+    sorterTitle: "Sort your hand the way you like it",
+    sorterIntro:
+      "Two decks make for a big hand. Try sorting this one by rank or suit, pulling the bombs to the front, or stacking it by rank the way many players do at a real table.",
     sortModes: { dealt: "As dealt", rank: "By rank", suit: "By suit", bombs: "Bombs first", stack: "Stack by rank" },
     sortLabel: "Sort your hand",
     sorterLabel: (mode: string) => `A hand of 16 cards, sorted ${mode.toLowerCase()}`,
-    languageTitle: "Every player picks their own language",
-    languageGroup: "Table language",
-    languageNote: "One of you can play in Chinese while your partner plays in English, at the same table.",
-    detailsTitle: "Small things that make it feel like your table",
-    details:
-      "There are hints for when you’re stuck and keyboard shortcuts if you like to play fast, along with table themes, sound cues and a dealing animation. In practice you can set the AI’s pace and, if you like, take back your last move. It all respects your reduced-motion setting.",
-    shotAlt:
-      "A hand in progress: a four-card bomb with a wild two of hearts on the table, tribute tags beside each seat and a full hand of 21 cards in one row",
-    shotCaption: "The real table, mid-hand. Everything fits on one laptop screen, and it works on phones too.",
   },
   faq: {
     title: "Questions people ask before their first hand",
@@ -427,7 +432,7 @@ export const en = {
       {
         question: "I’ve never played. Where should I start?",
         answer:
-          "Try the four hands near the top of this page, then take over the hand further down against the Beginner AI. The nine-lesson tutorial inside the game will make the rest click.",
+          "Try the four puzzles near the top of this page, then play the hand right after them. It starts on Medium, and you can switch to Beginner. The nine-lesson tutorial inside the game will make the rest click.",
       },
       {
         question: "Can I play in Chinese?",

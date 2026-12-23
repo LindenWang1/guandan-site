@@ -19,17 +19,6 @@ export const MATCHUPS: Matchup[] = [
   { stronger: "medium", weaker: "beginner", winRate: 70.4, levelsPerHand: 1.23 },
 ];
 
-export type Cell = { row: AiLevel; column: AiLevel; winRate: number; levelsPerHand: number };
-
-/** Win rate of `row` against `column`, from either side of the measured pairing. */
-export function cellFor(row: AiLevel, column: AiLevel): Cell | null {
-  const direct = MATCHUPS.find((m) => m.stronger === row && m.weaker === column);
-  if (direct) return { row, column, winRate: direct.winRate, levelsPerHand: direct.levelsPerHand };
-  const reverse = MATCHUPS.find((m) => m.stronger === column && m.weaker === row);
-  if (!reverse) return null;
-  return { row, column, winRate: 100 - reverse.winRate, levelsPerHand: -reverse.levelsPerHand };
-}
-
 export const PLAY_URL = "https://lindenwang1.github.io/guandan/";
 export const REPO_URL = "https://github.com/LindenWang1/guandan";
 export const DEPLOY_URL = `${REPO_URL}/blob/main/docs/DEPLOY.md`;

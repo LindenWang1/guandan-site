@@ -10,7 +10,7 @@ export const metadata = metadataFor(zh, "/zh");
 
 export default function ChineseLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="zh-Hans" className={`${fontVariables} antialiased`}>
+    <html lang="zh-Hans" className={`${fontVariables.zh} antialiased`}>
       <head>
         <NoScriptReveal />
       </head>

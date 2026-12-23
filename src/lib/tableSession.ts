@@ -9,11 +9,19 @@ import { scoreMoves } from "./networkTrace";
 import { OPENINGS, sitDownAt } from "./openings";
 
 const YOU = 0;
+const DEFAULT_LEVEL: AiLevel = "medium";
 
 /** What a seat last did in the current trick. */
 export type SeatAction = { id: string; cards: Card[]; combo: Combo } | "pass" | null;
 /** How your last move compared with the network's favorite; a null combo means it would have passed. */
 export type SecondOpinion = { agreed: boolean; favorite: Combo | null };
+
+/** The latest thing anyone did, for announcing it; a null combo is a pass. */
+export type LastMove = { seat: SeatId; combo: Combo | null };
+
+type RecordedMove = [cardIds: string[], key: string] | null;
+/** Enough to rebuild a hand in progress by replaying it, for example after switching language. */
+export type SavedHand = { deal: number; opponent: AiLevel; moves: RecordedMove[]; agreements: { matched: number; asked: number } };
 
 export type TableView = {
   deal: number;
@@ -27,6 +35,7 @@ export type TableView = {
   canBeat: boolean;
   finished: SeatId[];
   over: boolean;
+  lastMove: LastMove | null;
   opinion: SecondOpinion | null;
   agreements: { matched: number; asked: number };
   /** The table as it stood at your latest turn, for the network to study. */
@@ -59,7 +68,10 @@ const strongest = (options: Move[]) =>
 export class TableSession {
   private game: Game;
   private deal = 0;
-  private opponent: AiLevel = "hard";
+  private opponent = DEFAULT_LEVEL;
+  private moves: RecordedMove[] = [];
+  private lastMove: LastMove | null = null;
+  private networkRequest: Promise<void> | null = null;
   private actions = clearTable();
   private opinion: SecondOpinion | null = null;
   private agreements = { matched: 0, asked: 0 };
@@ -69,12 +81,14 @@ export class TableSession {
   private timer: ReturnType<typeof setTimeout> | undefined;
   private listeners = new Set<() => void>();
   private view: TableView;
+  private readonly firstView: TableView;
 
   constructor(private readonly paceMs = 850) {
     this.game = sitDownAt(this.deal);
     this.recallTrick();
     this.position = copyPosition(this.game);
     this.view = this.describe();
+    this.firstView = this.view;
   }
 
   subscribe = (listener: () => void) => {
@@ -86,10 +100,13 @@ export class TableSession {
 
   getView = () => this.view;
 
+  /** The view the server rendered, which the page has to match before a saved hand can take over. */
+  getFirstView = () => this.firstView;
+
   /** Fetches the network once. If it can't load, its seats go to Hard so the hand can carry on. */
-  loadNetwork = async () => {
-    if (this.network) return;
-    this.networkFailed = false;
+  loadNetwork = () => (this.networkRequest ??= this.fetchNetwork());
+
+  private fetchNetwork = async () => {
     try {
       this.network = await loadNeural();
     } catch {
@@ -106,6 +123,8 @@ export class TableSession {
   };
 
   dealNext = () => this.start((this.deal + 1) % OPENINGS.length);
+
+  restart = () => this.start(0);
 
   /** The combination these cards make against the table, or null when they aren't a legal play. */
   readPlay = (cardIds: string[]): Combo | null => {
@@ -134,14 +153,31 @@ export class TableSession {
 
   stop = () => clearTimeout(this.timer);
 
+  save = (): SavedHand => ({ deal: this.deal, opponent: this.opponent, moves: this.moves, agreements: this.agreements });
+
+  /** Picks a saved hand back up where it was left, with the AI still to move if it was their turn. */
+  resume = (saved: SavedHand) => {
+    this.reset(saved.deal);
+    saved.moves.forEach((move) => this.apply(move && { ids: move[0], key: move[1] }));
+    this.agreements = saved.agreements;
+    this.sitWith(saved.opponent);
+    this.waitForAi();
+  };
+
   private start(deal: number) {
+    this.reset(deal);
+    this.publish();
+  }
+
+  private reset(deal: number) {
     this.stop();
     this.deal = deal;
     this.game = sitDownAt(deal);
     this.opinion = null;
     this.agreements = { matched: 0, asked: 0 };
+    this.moves = [];
+    this.lastMove = null;
     this.recallTrick();
-    this.publish();
   }
 
   private isYourTurn = () => this.game.phase === "playing" && this.game.turn === YOU;
@@ -172,11 +208,22 @@ export class TableSession {
   }
 
   private act(move: Move | null) {
-    const seat = this.game.turn;
-    if (move) this.game.play(seat, move.cards.map((card) => card.id), move.key);
-    else this.game.pass(seat);
-    this.showAction(seat, move);
+    this.apply(move && { ids: move.cards.map((card) => card.id), key: move.key });
     this.publish();
+    this.waitForAi();
+  }
+
+  private apply(choice: { ids: string[]; key: string } | null) {
+    const seat = this.game.turn;
+    if (choice) this.game.play(seat, choice.ids, choice.key);
+    else this.game.pass(seat);
+    this.moves = [...this.moves, choice && [choice.ids, choice.key]];
+    const move = choice && this.game.playedCards[this.game.playedCards.length - 1].move;
+    this.lastMove = { seat: SEATS[seat], combo: move && toCombo(move) };
+    this.showAction(seat, move);
+  }
+
+  private waitForAi() {
     if (this.game.phase === "playing" && this.game.turn !== YOU) this.timer = setTimeout(this.takeAiTurn, this.paceMs);
   }
 
@@ -222,6 +269,7 @@ export class TableSession {
       canBeat: this.isYourTurn() && moves(yours, game.level, game.trick?.move).length > 0,
       finished: (game.result?.order ?? game.order).map((seat) => SEATS[seat]),
       over: !playing,
+      lastMove: this.lastMove,
       opinion: this.opinion,
       agreements: this.agreements,
       position: this.position,

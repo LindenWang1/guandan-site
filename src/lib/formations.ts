@@ -10,7 +10,7 @@ export const HAND_SIZE = 27;
 const TAU = Math.PI * 2;
 const degrees = (radians: number) => (radians * 180) / Math.PI;
 
-/** Small, repeatable jitter so the deck looks hand-squared rather than machine-stacked. */
+/** Small, repeatable jitter so the cards look placed by hand rather than by machine. */
 const jitter = (index: number, salt: number) => Math.sin(index * 12.9898 + salt * 78.233) * 0.5;
 
 const round = (value: number) => Math.round(value * 100) / 100;
@@ -21,14 +21,19 @@ function pose(partial: Partial<Pose>): Pose {
   return Object.fromEntries(Object.entries(full).map(([key, value]) => [key, round(value)])) as Pose;
 }
 
-export function deck(index: number): Pose {
-  return pose({ x: -index * 0.3, y: 150 - index * 0.55, rotate: jitter(index, 1) * 4, rotateY: 180, z: index * 0.5 });
-}
+const RIBBON = { width: 830, centreY: 128, wave: 30 };
 
-export function riffle(index: number): Pose {
-  const side = index % 2 === 0 ? -1 : 1;
-  const layer = Math.floor(index / 2);
-  return pose({ x: side * 120, y: 130 - layer * 0.8, rotate: side * 9 + jitter(index, 2) * 3, rotateY: 180, z: layer, scale: 1.04 });
+/** The whole deck spread face up in one long wave, the way a dealer shows it is complete. */
+export function ribbon(index: number): Pose {
+  const along = index / (CARD_COUNT - 1);
+  const slope = (RIBBON.wave * TAU * Math.cos(along * TAU)) / RIBBON.width;
+  return pose({
+    x: (along - 0.5) * RIBBON.width,
+    y: RIBBON.centreY + RIBBON.wave * Math.sin(along * TAU),
+    rotate: degrees(Math.atan(slope)) + jitter(index, 1) * 3,
+    z: index * 0.3,
+    scale: 1.12,
+  });
 }
 
 const EGG = { width: 190, height: 238, taper: 0.17, centreY: -6 };
@@ -120,9 +125,8 @@ export function frame(index: number): Pose {
 
 /** Scroll progress at which each formation is reached, and the formation held there. */
 export const TIMELINE: { at: number; formation: (index: number) => Pose }[] = [
-  { at: 0, formation: deck },
-  { at: 0.05, formation: deck },
-  { at: 0.12, formation: riffle },
+  { at: 0, formation: ribbon },
+  { at: 0.05, formation: ribbon },
   { at: 0.2, formation: egg },
   { at: 0.31, formation: egg },
   { at: 0.41, formation: fan },

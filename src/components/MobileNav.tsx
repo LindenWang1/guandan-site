@@ -34,7 +34,7 @@ export function MobileNav() {
   useDismiss(open, close, rootRef, triggerRef);
 
   return (
-    <div ref={rootRef} className="lg:hidden">
+    <div ref={rootRef} className="xl:hidden">
       <button
         ref={triggerRef}
         type="button"

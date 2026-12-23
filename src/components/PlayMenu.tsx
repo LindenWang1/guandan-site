@@ -2,13 +2,16 @@
 
 import { CaretDownIcon, GithubLogoIcon, type Icon, RobotIcon, UsersThreeIcon } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
-import { type KeyboardEvent, useCallback, useRef, useState } from "react";
+import { type FocusEvent, type KeyboardEvent, useCallback, useRef, useState } from "react";
 import { useCopy } from "@/i18n/LocaleProvider";
 import { DEPLOY_URL, PLAY_URL, REPO_URL } from "@/lib/ladder";
 import { useDismiss } from "@/lib/useDismiss";
 import { buttonClasses } from "./ui/Button";
 
 type PlayOption = { id: "practice" | "room" | "source"; href: string; icon: Icon };
+
+const LEFT_HALF = "rounded-e-none pe-3";
+const RIGHT_HALF = "rounded-s-none ms-px w-9 px-0";
 
 const OPTIONS: PlayOption[] = [
   { id: "practice", href: PLAY_URL, icon: RobotIcon },
@@ -36,6 +39,10 @@ export function PlayMenu() {
   const close = useCallback(() => setOpen(false), []);
   useDismiss(open, close, rootRef, triggerRef);
 
+  const closeWhenFocusLeaves = (event: FocusEvent<HTMLDivElement>) => {
+    if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) close();
+  };
+
   const openWithKeys = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (event.key !== "ArrowDown") return;
     event.preventDefault();
@@ -43,18 +50,21 @@ export function PlayMenu() {
   };
 
   return (
-    <div ref={rootRef} className="relative">
+    <div ref={rootRef} onBlur={closeWhenFocusLeaves} className="relative flex">
+      <a href={PLAY_URL} className={buttonClasses({ variant: "primary", className: LEFT_HALF })}>
+        {playMenu.trigger}
+      </a>
       <button
         ref={triggerRef}
         type="button"
+        aria-label={playMenu.label}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls="play-menu"
         onClick={() => setOpen((value) => !value)}
         onKeyDown={openWithKeys}
-        className={buttonClasses({ variant: "primary", className: "pr-3" })}
+        className={buttonClasses({ variant: "primary", className: RIGHT_HALF })}
       >
-        {playMenu.trigger}
         <motion.span animate={{ rotate: open ? 180 : 0 }} transition={{ type: "spring", duration: 0.3, bounce: 0 }}>
           <CaretDownIcon size={14} weight="bold" aria-hidden="true" />
         </motion.span>

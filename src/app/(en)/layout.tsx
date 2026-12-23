@@ -10,7 +10,7 @@ export const metadata = metadataFor(en, "/");
 
 export default function EnglishLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${fontVariables} antialiased`}>
+    <html lang="en" className={`${fontVariables.en} antialiased`}>
       <head>
         <NoScriptReveal />
       </head>

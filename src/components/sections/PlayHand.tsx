@@ -7,32 +7,39 @@ import { useCopy } from "@/i18n/LocaleProvider";
 import { fanPose } from "@/lib/fan";
 import { outcomeOf, type SeatId } from "@/lib/finish";
 import { AI_LEVELS, PLAY_URL } from "@/lib/ladder";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import type { TableSession, TableView } from "@/lib/tableSession";
 import { HandCard } from "../HandCard";
+import { OverlappingCards } from "../OverlappingCards";
 import { Seal } from "../Seal";
-import { type Choice, tableMessage } from "../table/tableMessage";
+import { type Choice, tableAnnouncement, tableMessage } from "../table/tableMessage";
 import { useTable } from "../table/TableProvider";
 import { OtherSeat, SeatPlay } from "../table/TableSeat";
 import { Button, LinkButton } from "../ui/Button";
 import { FeltSurface } from "../ui/FeltSurface";
 import { Section } from "../ui/Section";
 import { ToggleButton } from "../ui/ToggleButton";
-import { useNearViewport } from "../useNearViewport";
 
 const TABLE_LEVEL = 2;
-/** A hand this small always fits on one row, so it can fan out. */
+/** A hand this small has room to fan out. */
 const FANS_AT = 6;
+/** The most cards a phone can show in one row and still leave each one easy to tap. */
+const PHONE_ROW = 8;
+const EASIEST_FIRST = [...AI_LEVELS].reverse();
 const FLAT = { rotate: 0, y: 0 };
 
 function LevelPicker({ session, view }: { session: TableSession; view: TableView }) {
   const { ai, hand } = useCopy();
   return (
-    <div className="flex flex-wrap gap-1 p-2 sm:p-3" role="group" aria-label={hand.levelLabel}>
-      {AI_LEVELS.map((level) => (
-        <ToggleButton key={level} selected={view.opponent === level} onClick={() => session.sitWith(level)}>
-          {ai.levels[level].name}
-        </ToggleButton>
-      ))}
+    <div className="flex flex-col gap-2 p-2 sm:p-3 lg:flex-row lg:items-center lg:gap-6">
+      <div className="flex shrink-0 flex-wrap gap-1" role="group" aria-label={hand.levelLabel}>
+        {EASIEST_FIRST.map((level) => (
+          <ToggleButton key={level} selected={view.opponent === level} onClick={() => session.sitWith(level)}>
+            {ai.levels[level].name}
+          </ToggleButton>
+        ))}
+      </div>
+      <p className="min-h-10 content-center px-4 text-small text-text-muted lg:px-0">{ai.levels[view.opponent].summary}</p>
     </div>
   );
 }
@@ -66,29 +73,21 @@ function WinningSeal({ shown }: { shown: boolean }) {
   );
 }
 
-type FeltProps = { view: TableView; selectedIds: string[]; onToggle: (id: string) => void };
+function handRows<Item>(cards: Item[], wide: boolean) {
+  if (wide || cards.length <= PHONE_ROW) return [cards];
+  const half = Math.floor(cards.length / 2);
+  return [cards.slice(0, half), cards.slice(half)];
+}
 
-function TableFelt({ view, selectedIds, onToggle }: FeltProps) {
-  const { hand: text } = useCopy();
+function YourCards({ view, selectedIds, onToggle }: FeltProps) {
+  const { hand } = useCopy();
+  const wide = useMediaQuery("(min-width: 640px)");
   const count = view.hand.length;
-  const won = view.over && outcomeOf(view.finished).winners === "yours";
   return (
-    <FeltSurface className="rounded-panel px-2 py-4 sm:px-6 sm:py-6">
-      <LayoutGroup id={`hand-${view.deal}`}>
-        <div className="relative grid grid-cols-3 gap-x-2 sm:gap-x-6">
-          <OtherPlayer seat="left" view={view} className="sm:pt-16" />
-          <div className="flex min-w-0 flex-col items-center gap-1">
-            <OtherPlayer seat="partner" view={view} className="w-full" />
-            <SeatPlay seat="you" action={view.actions.you} leading={view.leader === "you" || view.leader === null} />
-          </div>
-          <OtherPlayer seat="right" view={view} className="sm:pt-16" />
-        </div>
-        <div
-          role="group"
-          aria-label={text.yourHand}
-          className="relative mt-2 flex min-h-54 flex-wrap content-end justify-center gap-y-2 pt-6 pl-5 sm:min-h-34 sm:pl-4"
-        >
-          {view.hand.map((card, index) => (
+    <div role="group" aria-label={hand.yourHand} className="relative mt-2 flex min-h-54 flex-col justify-end gap-2 px-1 pt-6 sm:min-h-34">
+      {handRows(view.hand, wide).map((row, position) => (
+        <OverlappingCards key={position} step="[--card-step:2.75rem] sm:[--card-step:3.5rem]">
+          {row.map((card, index) => (
             <HandCard
               key={card.id}
               card={card}
@@ -96,13 +95,35 @@ function TableFelt({ view, selectedIds, onToggle }: FeltProps) {
               pose={count <= FANS_AT ? fanPose(index, count) : FLAT}
               selected={selectedIds.includes(card.id)}
               onToggle={() => onToggle(card.id)}
-              className="-ml-5 sm:-ml-4"
             />
           ))}
-        </div>
-      </LayoutGroup>
-      <WinningSeal shown={won} />
-    </FeltSurface>
+        </OverlappingCards>
+      ))}
+    </div>
+  );
+}
+
+type FeltProps = { view: TableView; selectedIds: string[]; onToggle: (id: string) => void };
+
+function TableFelt({ view, selectedIds, onToggle }: FeltProps) {
+  const won = view.over && outcomeOf(view.finished).winners === "yours";
+  return (
+    <div className="table-rim rounded-panel p-2 sm:p-3">
+      <FeltSurface className="rounded-panel-inner px-1.5 py-4 sm:px-6 sm:py-6">
+        <LayoutGroup id={`hand-${view.deal}`}>
+          <div className="relative grid grid-cols-3 gap-x-2 sm:gap-x-6">
+            <OtherPlayer seat="left" view={view} className="sm:pt-16" />
+            <div className="flex min-w-0 flex-col items-center gap-1">
+              <OtherPlayer seat="partner" view={view} className="w-full" />
+              <SeatPlay seat="you" action={view.actions.you} leading={view.leader === "you" || view.leader === null} />
+            </div>
+            <OtherPlayer seat="right" view={view} className="sm:pt-16" />
+          </div>
+          <YourCards view={view} selectedIds={selectedIds} onToggle={onToggle} />
+        </LayoutGroup>
+        <WinningSeal shown={won} />
+      </FeltSurface>
+    </div>
   );
 }
 
@@ -173,6 +194,7 @@ function useChosenCards(session: TableSession, view: TableView) {
   const choose = (next: string[], passes = false) => {
     setIds(next);
     setExpertPasses(passes);
+    void session.loadNetwork();
   };
   const toggle = (id: string) => choose(held.includes(id) ? held.filter((value) => value !== id) : [...held, id]);
   const hint = () => {
@@ -184,12 +206,11 @@ function useChosenCards(session: TableSession, view: TableView) {
 }
 
 export function PlayHand() {
-  const { hand } = useCopy();
+  const copy = useCopy();
+  const { hand } = copy;
   const { session, view } = useTable();
   const chosen = useChosenCards(session, view);
-  const frameRef = useRef<HTMLDivElement>(null);
   const messageRef = useRef<HTMLDivElement>(null);
-  useNearViewport(frameRef, session.loadNetwork);
 
   // The buttons switch off while the others play, so focus waits on the message instead of getting lost.
   const act = (action: () => void) => {
@@ -198,17 +219,16 @@ export function PlayHand() {
     chosen.clear();
   };
   const message = view.over ? "" : tableMessage(view, chosen.choice, hand);
-  const waiting = !view.over && view.turn !== "you";
 
   return (
     <Section id="hand" title={hand.title} intro={hand.intro}>
-      <div ref={frameRef} className="rounded-panel-outer bg-surface p-2 shadow-panel">
+      <div className="rounded-panel-outer bg-surface p-2 shadow-panel">
         <LevelPicker session={session} view={view} />
         <TableFelt view={view} selectedIds={chosen.ids} onToggle={chosen.toggle} />
         <div className="min-h-44 px-3 py-5 sm:min-h-32 sm:px-6">
           <div ref={messageRef} tabIndex={-1} className="focus:outline-none">
             <p role="status" className="sr-only">
-              {waiting ? "" : message}
+              {tableAnnouncement(view, chosen.choice, copy)}
             </p>
             {view.over ? (
               <HandResult view={view} onNext={() => act(session.dealNext)} />
