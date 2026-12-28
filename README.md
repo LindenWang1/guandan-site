@@ -1,5 +1,7 @@
 # Guandan Site
 
+> **This repository has moved.** The website now lives in [guandan/site](https://github.com/LindenWang1/guandan/tree/main/site). This copy is no longer updated.
+
 The website for [Guandan](https://github.com/LindenWang1/guandan), the four-player partnership card game from Jiangsu, playable free in your browser at [lindenwang1.github.io/guandan](https://lindenwang1.github.io/guandan/). The site explains the game in English at `/` and Simplified Chinese at `/zh`, with four trick puzzles, a hand you can play against the real AI, a combinations explorer, a level-climbing demo, the AI ladder results, a live view inside the game's first neural network, screenshots of the full game and a short FAQ.
 
 Two more pages sit beside it in both languages. `/endgames` has thirty face-up endgames with exactly one winning lead, and `/rules` is the whole rulebook on one printable page.
